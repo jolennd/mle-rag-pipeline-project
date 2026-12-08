@@ -29,15 +29,8 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 markers = [
   "integration: needs more than one component",
-  "dbserver: needs the database server up",
-  "docker: needs Docker",
-  "model: model quality tests",
-  "data: data quality tests",
-  "behavioral: behavioral cases and prediction sanity checks (needs the saved model)",
+  "model: runs the real embedding model (slow, needs the local cache)",
   "cli: runs the command-line interface in-process",
-  "deploy: needs a deployed target",
-  "transform: data rule checks on the built tables (needs the built database)",
-  "reference: compares results with recorded reference numbers (needs the built database)",
 ]
 
 [tool.uv]

@@ -46,7 +46,7 @@ Every requirement maps to a named future test. Tests never download models or ca
 | R42 | Setup and commands work from a fresh environment | 3 | `tests/test_docs.py::test_readme_lists_commands` plus a fresh-clone run (process) | open |
 | R43 | Optional probe set has a valid schema and is reviewed by the human before use | 3 | `tests/test_evaluation.py::test_probe_set_schema` plus human review (process) | open |
 | R44 | Settings are frozen in a commit of their own, then the final file is run once | 3 | process: `git log` shows the frozen-settings commit alone before the results commit | open |
-| R45 | Database and transform test leftovers are removed (separate approval) | X | process: cleanup list in ADR 0001, approved by the human | open |
+| R45 | Database and transform test leftovers are removed (separate approval) | X | process: cleanup list in ADR 0001, approved by the human | done |
 | R46 | Milestone 2 demo: the calibration command is run with the real embedder and its saved output shows one supported cited answer and one abstention | 2 | process: saved output file under `reports/`, checked by the human | open |
 | R47 | Release check: secrets scan, no personal paths in outputs and notebooks, no `.env` or private files in git history, README commands run | 3 | process: scan results and a fresh-clone README run, checked by the human before the repository is shared | open |
 
