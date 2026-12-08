@@ -29,7 +29,7 @@ Every requirement maps to a named future test. Tests never download models or ca
 | R25 | Fabricated citations (not in the retrieved evidence) are rejected, and an answer with no citation is also rejected | 2 | `tests/test_generation.py::test_fabricated_citation_rejected` and `tests/test_generation.py::test_answer_without_citation_rejected` | open |
 | R26 | The deterministic no-key path always works | 2 | `tests/test_generation.py::test_no_key_path_extractive_answer` | open |
 | R27 | A live provider is optional, needs its key, and never logs or prints it | 2 | `tests/test_generation.py::test_live_provider_requires_key_and_never_logs_it` | open |
-| R28 | `.env.example` holds no real keys and every setting is listed | X | `tests/test_config.py::test_env_example_lists_all_settings_without_keys` | open |
+| R28 | `.env.example` holds no real keys and every setting is listed (now includes `CHUNK_MODE` and `SOURCE_MANIFEST_PATH`; the test must check both) | X | `tests/test_config.py::test_env_example_lists_all_settings_without_keys` | open |
 | R29 | No thresholds or paths are hard-coded: settings come from the environment | X | `tests/test_config.py::test_settings_read_from_environment` | open |
 | R30 | The CLI is thin and supports `--format json` | X | `tests/test_cli.py::test_format_json_output` | open |
 | R31 | Both chunking modes are compared on calibration only, and the result is recorded in the decision ADR | 3 | `tests/test_evaluation.py::test_calibration_comparison_table_has_both_modes_and_score_only_row` | open |
