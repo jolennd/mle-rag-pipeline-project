@@ -155,3 +155,36 @@ def test_title_prepended_to_embedded_text(ingestion, tiny_kb, mode):
         assert _squash(chunk.text) in _squash(chunk.embedding_text)
         # The title is not lost from the metadata.
         assert chunk.title in {"Alpha Title", "Beta Title"}
+
+
+# Robustness of paragraph splitting (load_documents)
+def test_load_documents_splits_on_whitespace_blank_lines_and_crlf(ingestion, tmp_path):
+    title = "# Messy Title"
+    first = ["First paragraph wraps", "over two lines."]
+    second = ["Second paragraph."]
+    expected = ("First paragraph wraps over two lines.", "Second paragraph.")
+
+    def render(blank: str, eol: str) -> bytes:
+        lines = [title, "", *first, blank, *second, ""]
+        return eol.join(lines).encode("utf-8")
+
+    clean = tmp_path / "clean"
+    clean.mkdir()
+    (clean / "file-a.md").write_bytes(render("", "\n"))
+    (clean / "file-b.md").write_bytes(render("", "\n"))
+
+    messy = tmp_path / "messy"
+    messy.mkdir()
+    # A: the blank line between the paragraphs holds spaces and a tab.
+    (messy / "file-a.md").write_bytes(render("  \t ", "\n"))
+    # B: CRLF line endings throughout.
+    (messy / "file-b.md").write_bytes(render("", "\r\n"))
+
+    clean_docs = {d.document_id: d for d in ingestion.load_documents(clean)}
+    messy_docs = {d.document_id: d for d in ingestion.load_documents(messy)}
+
+    assert set(messy_docs) == {"file-a", "file-b"}
+    for document_id, doc in messy_docs.items():
+        assert doc.title == "Messy Title", document_id
+        assert doc.paragraphs == expected, document_id
+        assert doc.paragraphs == clean_docs[document_id].paragraphs, document_id
