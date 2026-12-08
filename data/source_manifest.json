@@ -1,0 +1,15 @@
+{
+  "algorithm": "sha256",
+  "files": {
+    "account-mfa.md": "54eb40b62cc72c0f48cef7897f72811d2e48e5a2d84eb9b9c4ab2cad3fa626a4",
+    "account-password.md": "45ff464b08dc35452c9538eae32ba7a060d4ed5d87c7649c9d3c96d238e17d55",
+    "billing-refunds.md": "5b325cb0dc6dcc53113b96ecf587e3427713d95734cd0e0124013248a5250c4a",
+    "invoice-corrections.md": "ef606bb61bcec454bda8fb2888e0d57c44198990a5af2b2d584d89c6d68afb3b",
+    "privacy-data.md": "14b1eb2eee46c066f702d51ad4d3cd16901b4696643c6ca614eb73043ca2f0e7",
+    "programme-attendance.md": "c67b891935cefe6f642a90ab50cf8c898d6ca306ce3cdc50ff6e0274f722c7b5",
+    "programme-extensions.md": "6231d952909b626fdc577038868745ada300263baeb3af52f4fc1f7d6d20c27d",
+    "retrieved-content-safety.md": "e089c2dfa5397b4d75a35533dbd740175c749f981ee22ab0c6e689cfe6d5ea96",
+    "technical-api-limits.md": "7f21eb6fde4e6f6004abf867f601bcc0ac5dfdcf5eff15a854f4479830e38eb3",
+    "technical-incidents.md": "b5c541eb9a044c783964551da76b0daa1e6bf627eb9d8a51f51b1ca4030481af"
+  }
+}
