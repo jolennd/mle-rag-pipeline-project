@@ -19,7 +19,7 @@ Flow: knowledge base -> chunk -> embed -> Qdrant collection. Question -> top-k -
   2. Evaluation runs use offline mode, so a missing cache fails loudly.
   3. The README states that the first run downloads about 90 MB.
   4. `trust_remote_code` is never enabled. The safetensors file is the one loaded.
-- **Chunking:** a setting read from the environment, with at least two modes. `paragraph` (primary): one chunk per paragraph, no merging, no overlap, title prepended to the embedded text. 22 chunks expected. `document` (baseline): 10 chunks. Metadata per chunk: `document_id`, `title`, `chunk_index`, `source_hash`. Both modes are compared on `calibration.json` only (recall@k, MRR, failures).
+- **Chunking:** a setting read from the environment, with at least two modes. `document` (primary, default): one chunk per document, 10 chunks. `paragraph` (comparison row): one chunk per paragraph, no merging, no overlap, title prepended to the embedded text, 22 chunks. Document mode became primary on 2026-12-09 (ADR 4, amendment). Metadata per chunk: `document_id`, `title`, `chunk_index`, `source_hash`. Both modes are compared on `calibration.json` only (recall@k, MRR, failures).
   - Known risk to measure: a limiting condition can sit in a different paragraph from the rule it limits (in `billing-refunds`, the escalation rule is paragraph 3 and the refund rule is paragraph 1). If a condition is missed, test one fix: give the generator the full source document whenever one of its chunks is accepted.
 - **Abstention (layered):**
   1. Score threshold on the top-1 cosine score, set from the calibration score gap. The `MIN_SCORE=0.30` in `.env.example` is a placeholder, not a chosen value. The threshold is chosen per chunking mode and both are recorded.
