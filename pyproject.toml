@@ -17,6 +17,9 @@ dependencies = [
     "sentence-transformers>=5.5.1",
 ]
 
+[project.scripts]
+northstar-rag = "northstar_rag.cli:main"
+
 [dependency-groups]
 dev = [
     "ipykernel>=7.3.0",

@@ -19,6 +19,10 @@ class BuiltIndex:
     client: QdrantClient
     collection_name: str
 
+    def close(self) -> None:
+        """Close the client so an on-disk storage folder can be opened again."""
+        self.client.close()
+
 
 def point_id(document_id: str, chunk_index: int) -> str:
     """Stable id derived from the chunk key (document_id, chunk_index)."""
@@ -91,3 +95,10 @@ def read_config(client: QdrantClient, collection_name: str) -> dict:
         "vector_size": vectors.size,
         "distance": vectors.distance.value.lower(),
     }
+
+
+def point_ids(client: QdrantClient, collection_name: str) -> list[str]:
+    """All point ids in the collection, sorted."""
+    count = client.count(collection_name).count
+    points, _ = client.scroll(collection_name, limit=max(count, 1))
+    return sorted(str(point.id) for point in points)

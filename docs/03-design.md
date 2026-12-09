@@ -8,7 +8,7 @@ Components (package `src/northstar_rag/`, thin `click` CLI with `--format json`)
 | `retrieval.py` | Embed with the pinned model (title prepended to the embedded text), index in Qdrant, top-k search, layered abstention rule. |
 | `generation.py` | Deterministic extractive answer (no key). Optional live provider behind the same interface. Citation validator. Retrieved-instruction handling. |
 | `evaluation.py` | recall@k, MRR, decision accuracy, rubric-based answer relevance and faithfulness, per-question table, report writer. |
-| `cli.py` | Commands decided by the milestones (names agreed in the plan, not here): rebuild the index, show the chunk summary and a sample chunk, ask a question, calibrate, evaluate. |
+| `cli.py` | Console script `northstar-rag` (click group `main`, `--format text|json`). Now: `rebuild` (rebuild the index from the sources) and `summary` (chunk counts and a sample chunk). Later: `ask`, `calibrate`, `evaluate`. |
 
 Flow: knowledge base -> chunk -> embed -> Qdrant collection. Question -> top-k -> layer 1 (score) -> layer 2 (term coverage) -> layer 3 (exclude flagged chunks) -> accepted evidence or abstain -> cited answer -> citation validator -> result.
 
