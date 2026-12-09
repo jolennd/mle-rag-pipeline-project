@@ -8,7 +8,7 @@ Decision: Use `sentence-transformers/all-MiniLM-L6-v2` (384 dimensions), revisio
 2. Evaluation runs use offline mode, so a missing cache fails loudly (R13).
 3. The README states that the first run downloads about 90 MB (R14).
 4. `trust_remote_code` is never enabled (R11). The safetensors file is the one loaded (R12).
-The `MIN_SCORE=0.30` and `TOP_K=3` values in `.env.example` are placeholders, not chosen settings. Real values come only from the calibration set (ADR 5).
+The `MIN_SCORE_DOCUMENT`, `MIN_SCORE_PARAGRAPH` and `MIN_TERM_COVERAGE` values and `TOP_K=3` in `.env.example` are placeholders chosen at the freeze commit, not chosen settings. Real values come only from the calibration set (ADR 5).
 
 Alternatives: `all-mpnet-base-v2` (768 dimensions, slower, larger). A hosted embedding API (breaks local-first, would send corpus text to a provider). Both rejected.
 
