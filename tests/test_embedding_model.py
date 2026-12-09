@@ -104,6 +104,6 @@ def test_calibrate_with_real_model_on_real_calibration(
     for report in data["modes"].values():
         assert len(report["cases"]) == 6
         for case in report["cases"]:
-            assert -1.0 <= case["top1_score"] <= 1.0
+            assert -1.0 - 1e-6 <= case["top1_score"] <= 1.0 + 1e-6  # float rounding
             assert len(case["top_k_chunks"]) == data["top_k"]
     assert attempts == []

@@ -125,7 +125,7 @@ def test_calibrate_scores_every_case_for_both_modes(run, calibration_file, monke
             scores = [c["score"] for c in chunks]
             assert scores == sorted(scores, reverse=True)
             assert case["top1_score"] == scores[0]
-            assert all(-1.0 <= s <= 1.0 for s in scores)
+            assert all(-1.0 - 1e-6 <= s <= 1.0 + 1e-6 for s in scores)  # float rounding
 
             rank = case["first_correct_rank"]
             if case["expected_sources"]:
@@ -254,6 +254,20 @@ def test_calibrate_settings_from_environment(run, project_dir, fake_cases, monke
     assert data["top_k"] == 1
     assert len(data["modes"]["document"]["cases"]) == 1
     assert len(data["modes"]["document"]["cases"][0]["top_k_chunks"]) == 1
+
+
+def test_calibrate_ignores_storage_path_and_leaves_no_folder(
+    run, calibration_file, monkeypatch, tmp_path
+):
+    """With VECTOR_STORAGE_PATH set, calibrate still scores both modes and creates no storage folder."""
+    store = tmp_path / "qdrant_store"
+    monkeypatch.setenv("VECTOR_STORAGE_PATH", str(store))
+
+    data = _calibrate_json(run)
+
+    assert set(data["modes"]) == {"paragraph", "document"}
+    assert all(len(report["cases"]) == 5 for report in data["modes"].values())
+    assert not store.exists()
 
 
 def _spy_on_opens(monkeypatch):
