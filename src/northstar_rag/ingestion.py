@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -93,7 +94,9 @@ def load_documents(kb_dir: Path) -> list[Document]:
         title = lines[title_line][2:].strip()
         body = "\n".join(lines[title_line + 1 :])
         paragraphs = tuple(
-            " ".join(block.split()) for block in body.split("\n\n") if block.strip()
+            " ".join(block.split())
+            for block in re.split(r"\n\s*\n", body)
+            if block.strip()
         )
         documents.append(Document(path.stem, title, paragraphs, _sha256(path)))
     return documents
