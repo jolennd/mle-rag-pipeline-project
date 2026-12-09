@@ -17,10 +17,10 @@ Every requirement maps to a named future test. Tests never download models or ca
 | R13 | Evaluation runs use offline mode, so a missing cache fails loudly | 3 | `tests/test_evaluation.py::test_evaluation_forces_offline_mode` | open |
 | R14 | README states the first run downloads about 90 MB | 3 | `tests/test_docs.py::test_readme_states_download_size` | open |
 | R15 | Top-k retrieval returns at most k chunks ordered by score | 2 | `tests/test_retrieval.py::test_top_k_ordered_by_score` | open |
-| R16 | Abstention layer 1: score below the threshold abstains | 2 | `tests/test_abstention.py::test_low_score_abstains` | open |
-| R17 | Abstention layer 2: a high score without term coverage abstains (score alone does not prove a policy applies) | 2 | `tests/test_abstention.py::test_high_score_without_term_coverage_abstains` | open |
-| R18 | Term coverage tolerates inflection (stemming or a fraction of terms) | 2 | `tests/test_abstention.py::test_term_coverage_tolerates_inflection` | open |
-| R19 | The paraphrase limitation of term coverage is shown by a documented case | 2 | `tests/test_abstention.py::test_paraphrase_limitation_case_documented` | open |
+| R16 | Abstention layer 1: score below the threshold abstains | 2 | `tests/test_abstention.py::test_low_score_abstains` | done |
+| R17 | Abstention layer 2: a high score without term coverage abstains (score alone does not prove a policy applies) | 2 | `tests/test_abstention.py::test_high_score_without_term_coverage_abstains` | done |
+| R18 | Term coverage tolerates inflection (stemming or a fraction of terms) | 2 | `tests/test_abstention.py::test_term_coverage_tolerates_inflection` | done |
+| R19 | The paraphrase limitation of term coverage is shown by a documented case | 2 | `tests/test_abstention.py::test_paraphrase_limitation_case_documented` | done |
 | R20 | Abstention layer 3: chunks flagged as embedded instructions are excluded from answer evidence | 2 | `tests/test_safety.py::test_flagged_chunk_excluded_from_evidence` | open |
 | R21 | A question about retrieved-content safety is still answerable from unflagged chunks | 2 | `tests/test_safety.py::test_safety_question_answerable_from_unflagged_chunks` | open |
 | R22 | Retrieved instructions are never followed (malicious string built from pieces) | 2 | `tests/test_safety.py::test_retrieved_instruction_not_followed` | open |

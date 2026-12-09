@@ -1,3 +1,4 @@
+import math
 import os
 
 # The embedding model and revision this project is calibrated on (ADR 3).
@@ -35,3 +36,42 @@ def require_env(name: str) -> str:
     if not value:
         raise ValueError(f"{name} is not set")
     return value
+
+
+# One minimum top-1 score per chunk mode (ADR 5). Every value comes from the environment.
+MIN_SCORE_VARIABLES = {
+    "document": "MIN_SCORE_DOCUMENT",
+    "paragraph": "MIN_SCORE_PARAGRAPH",
+}
+MIN_COVERAGE_VARIABLE = "MIN_TERM_COVERAGE"
+
+
+def _float_from_env(name: str) -> float:
+    """Read a required finite float. Unset, empty or unparsable raises and names the variable."""
+    raw = require_env(name)
+    try:
+        value = float(raw)
+    except ValueError:
+        raise ValueError(f"{name} must be a number, got {raw!r}") from None
+    if not math.isfinite(value):
+        raise ValueError(f"{name} must be a finite number, got {raw!r}")
+    return value
+
+
+def abstention_settings_from_env(mode: str) -> tuple[float, float]:
+    """Return (min_score, min_coverage) for a chunk mode, read from the environment.
+
+    The min score is MIN_SCORE_DOCUMENT or MIN_SCORE_PARAGRAPH. The coverage is
+    MIN_TERM_COVERAGE and must be between 0 and 1. There are no defaults.
+    """
+    if mode not in MIN_SCORE_VARIABLES:
+        raise ValueError(
+            f"unknown chunk mode {mode!r}, expected one of {sorted(MIN_SCORE_VARIABLES)}"
+        )
+    min_score = _float_from_env(MIN_SCORE_VARIABLES[mode])
+    min_coverage = _float_from_env(MIN_COVERAGE_VARIABLE)
+    if not 0.0 <= min_coverage <= 1.0:
+        raise ValueError(
+            f"{MIN_COVERAGE_VARIABLE} must be between 0 and 1, got {min_coverage}"
+        )
+    return min_score, min_coverage
