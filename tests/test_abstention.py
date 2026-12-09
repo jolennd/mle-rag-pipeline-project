@@ -310,6 +310,20 @@ def test_question_without_distinctive_terms_passes_layer_2(abstention, question)
     assert decision.reason is None
 
 
+@pytest.mark.parametrize(
+    "word",
+    ["should", "must", "may", "might", "because", "about", "into", "than", "then"],
+)
+def test_general_function_words_are_not_distinctive_terms(abstention, word):
+    """General function words never count as distinctive terms.
+
+    These nine words were added to the stopword list on 2026-12-09, after the first coverage
+    measurement on calibration.json. They are general function words, and no word was added
+    for a specific question (the ADR 5 note is written in the implementation step).
+    """
+    assert abstention.distinctive_terms(f"{word} refund") == ["refund"]
+
+
 # ---------------------------------------------------------------------------------------
 # R19: the documented limitation of lexical coverage
 # ---------------------------------------------------------------------------------------
