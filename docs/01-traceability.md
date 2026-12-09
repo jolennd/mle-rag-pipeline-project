@@ -2,18 +2,18 @@ Every requirement maps to a named future test. Tests never download models or ca
 
 | Req | Requirement | Milestone | Test name | Status |
 |---|---|---|---|---|
-| R1 | Source documents are unchanged (hashes match a committed manifest) | 1 | `tests/test_ingestion.py::test_sources_match_manifest` | open |
-| R2 | Every chunk keeps `document_id`, title, chunk index and source hash | 1 | `tests/test_ingestion.py::test_chunk_has_required_metadata` | open |
-| R3 | Paragraph mode gives 22 chunks and document mode gives 10 (real knowledge base, no model) | 1 | `tests/test_ingestion.py::test_chunk_counts_per_mode` | open |
-| R4 | Chunking mode is read from the environment and an unknown mode fails loudly | 1 | `tests/test_ingestion.py::test_unknown_chunk_mode_fails` | open |
-| R5 | Title is prepended to the embedded text, not lost from metadata | 1 | `tests/test_ingestion.py::test_title_prepended_to_embedded_text` | open |
-| R6 | A real Qdrant collection holds one point per chunk with metadata as payload | 1 | `tests/test_index.py::test_collection_has_point_per_chunk_with_payload` | open |
-| R7 | One command rebuilds the index from the sources, and a second run gives the same count and ids | 1 | `tests/test_cli.py::test_rebuild_is_idempotent` | open |
-| R8 | The index configuration and embedding model name and revision are recorded and shown | 1 | `tests/test_index.py::test_index_config_recorded` | open |
-| R9 | Chunk-count summary and a sample chunk with its metadata are shown | 1 | `tests/test_cli.py::test_summary_shows_counts_and_sample_chunk` | open |
-| R10 | The embedder is always loaded with the pinned revision (config passes it) | 1 | `tests/test_embedding.py::test_embedder_loaded_with_pinned_revision` | open |
-| R11 | `trust_remote_code` is never enabled | 1 | `tests/test_embedding.py::test_trust_remote_code_never_enabled` | open |
-| R12 | The safetensors file is the one loaded | 1 | `tests/test_embedding.py::test_loads_safetensors_weights` | open |
+| R1 | Source documents are unchanged (hashes match a committed manifest) | 1 | `tests/test_ingestion.py::test_sources_match_manifest` | done |
+| R2 | Every chunk keeps `document_id`, title, chunk index and source hash | 1 | `tests/test_ingestion.py::test_chunk_has_required_metadata` | done |
+| R3 | Paragraph mode gives 22 chunks and document mode gives 10 (real knowledge base, no model) | 1 | `tests/test_ingestion.py::test_chunk_counts_per_mode` | done |
+| R4 | Chunking mode is read from the environment and an unknown mode fails loudly | 1 | `tests/test_ingestion.py::test_unknown_chunk_mode_fails` | done |
+| R5 | Title is prepended to the embedded text, not lost from metadata | 1 | `tests/test_ingestion.py::test_title_prepended_to_embedded_text` | done |
+| R6 | A real Qdrant collection holds one point per chunk with metadata as payload | 1 | `tests/test_index.py::test_collection_has_point_per_chunk_with_payload` | done |
+| R7 | One command rebuilds the index from the sources, and a second run gives the same count and ids | 1 | `tests/test_cli.py::test_rebuild_is_idempotent` | done |
+| R8 | The index configuration and embedding model name and revision are recorded and shown | 1 | `tests/test_index.py::test_index_config_recorded` | done |
+| R9 | Chunk-count summary and a sample chunk with its metadata are shown | 1 | `tests/test_cli.py::test_summary_shows_counts_and_sample_chunk` | done |
+| R10 | The embedder is always loaded with the pinned revision (config passes it) | 1 | `tests/test_embedding.py::test_embedder_loaded_with_pinned_revision` | done |
+| R11 | `trust_remote_code` is never enabled | 1 | `tests/test_embedding.py::test_trust_remote_code_never_enabled` | done |
+| R12 | The safetensors file is the one loaded | 1 | `tests/test_embedding.py::test_loads_safetensors_weights` | done |
 | R13 | Evaluation runs use offline mode, so a missing cache fails loudly | 3 | `tests/test_evaluation.py::test_evaluation_forces_offline_mode` | open |
 | R14 | README states the first run downloads about 90 MB | 3 | `tests/test_docs.py::test_readme_states_download_size` | open |
 | R15 | Top-k retrieval returns at most k chunks ordered by score | 2 | `tests/test_retrieval.py::test_top_k_ordered_by_score` | open |
@@ -31,7 +31,7 @@ Every requirement maps to a named future test. Tests never download models or ca
 | R27 | A live provider is optional, needs its key, and never logs or prints it | 2 | `tests/test_generation.py::test_live_provider_requires_key_and_never_logs_it` | open |
 | R28 | `.env.example` holds no real keys and every setting is listed (now includes `CHUNK_MODE`, `SOURCE_MANIFEST_PATH`, `KNOWLEDGE_BASE_DIR` and `INDEX_COLLECTION`; the test must check all four) | X | `tests/test_config.py::test_env_example_lists_all_settings_without_keys` | open |
 | R29 | No thresholds or paths are hard-coded: settings come from the environment | X | `tests/test_config.py::test_settings_read_from_environment` | open |
-| R30 | The CLI is thin and supports `--format json` | X | `tests/test_cli.py::test_format_json_output` | open |
+| R30 | The CLI is thin and supports `--format json` (covered for `rebuild` and `summary`; each later command, `ask`, `calibrate` and `evaluate`, must get its own json test) | X | `tests/test_cli.py::test_format_json_output` | open |
 | R31 | Both chunking modes are compared on calibration only, and the result is recorded in the decision ADR | 3 | `tests/test_evaluation.py::test_calibration_comparison_table_has_both_modes_and_score_only_row` | open |
 | R32 | Threshold is chosen per chunking mode and both are recorded | 3 | `tests/test_evaluation.py::test_frozen_settings_has_threshold_per_mode` | open |
 | R33 | The final run refuses to start unless frozen settings exist | 3 | `tests/test_evaluation.py::test_final_run_requires_frozen_settings` | open |

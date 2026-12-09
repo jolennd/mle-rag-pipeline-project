@@ -1,5 +1,5 @@
 # ADR 2: Index backend is Qdrant local mode
-Status: proposed
+Status: accepted (2026-12-09)
 
 Context: The brief accepts a local Qdrant collection or an in-process FAISS index. The corpus is small (22 chunks in paragraph mode). Every chunk must keep its `document_id`, title and chunk position so a citation can be built from a hit. `qdrant-client` is already a project dependency. No hosted vector service and no published ports are allowed.
 

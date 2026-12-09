@@ -1,5 +1,5 @@
 # ADR 3: Embedding model is all-MiniLM-L6-v2 at a pinned revision
-Status: proposed
+Status: accepted (2026-12-09)
 
 Context: The brief asks for the embedding model name and version. Scores from the model drive the abstention threshold, so the model must not change silently. The model runs on CPU and is already in the local Hugging Face cache. Tests must never download models.
 

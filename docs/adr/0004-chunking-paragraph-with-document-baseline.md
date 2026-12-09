@@ -1,5 +1,5 @@
 # ADR 4: Chunking is paragraph mode, with whole-document mode as the baseline
-Status: proposed
+Status: accepted (2026-12-09)
 
 Context: The knowledge base has 10 documents and 22 paragraphs of 24 to 43 words each. Every document has one `#` title and no subheadings. Merging paragraphs up to the embedder's limit would give 10 whole-document chunks, which is the baseline and not the primary design. A limiting condition can sit in a different paragraph from the rule it limits: in `billing-refunds`, the escalation rule for requests unrelated to duplicate payment (paragraph 3) is separate from the refund rule (paragraph 1).
 
