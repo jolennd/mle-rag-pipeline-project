@@ -3,6 +3,8 @@
 Contract these tests fix for src/northstar_rag/embedding.py (proposed names):
 - a module-level name `SentenceTransformer` (imported from sentence_transformers), so a
   test can replace it with a stub
+- resolve_model_and_revision() -> (model, revision), the pair load_embedder() uses.
+  It applies the same rule and raises the same ValueError.
 - load_embedder() -> calls SentenceTransformer(model_name, revision=..., trust_remote_code=False,
   model_kwargs={"use_safetensors": True}). The model name comes from EMBEDDING_MODEL and the
   revision from EMBEDDING_REVISION. When they are unset the pinned MiniLM defaults apply.
@@ -119,3 +121,46 @@ def test_custom_model_without_revision_fails(embedding, monkeypatch, revision):
         embedding.load_embedder()
     # It fails before anything is loaded.
     assert StubSentenceTransformer.calls == []
+
+
+@pytest.mark.parametrize(
+    ("env", "expected"),
+    [
+        ({}, (PINNED_MODEL, PINNED_REVISION)),
+        ({"EMBEDDING_REVISION": ""}, (PINNED_MODEL, PINNED_REVISION)),
+        (
+            {"EMBEDDING_MODEL": PINNED_MODEL, "EMBEDDING_REVISION": ""},
+            (PINNED_MODEL, PINNED_REVISION),
+        ),
+        ({"EMBEDDING_REVISION": "abc123"}, (PINNED_MODEL, "abc123")),
+        (
+            {"EMBEDDING_MODEL": "other/model", "EMBEDDING_REVISION": "abc123"},
+            ("other/model", "abc123"),
+        ),
+    ],
+    ids=[
+        "unset",
+        "empty-revision",
+        "pinned-model-empty-revision",
+        "revision-override",
+        "other-model",
+    ],
+)
+def test_resolved_pair_matches_what_load_embedder_uses(
+    embedding, monkeypatch, env, expected
+):
+    """resolve_model_and_revision returns exactly the (model, revision) that load_embedder passes on."""
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+    assert embedding.resolve_model_and_revision() == expected
+
+    embedding.load_embedder()
+    name, kwargs = _only_call()
+    assert (name, kwargs["revision"]) == expected
+
+
+def test_resolver_rejects_custom_model_without_revision(embedding, monkeypatch):
+    """The resolver raises the same ValueError as the loader for another model with no revision."""
+    monkeypatch.setenv("EMBEDDING_MODEL", "other/model")
+    with pytest.raises(ValueError, match="EMBEDDING_REVISION"):
+        embedding.resolve_model_and_revision()

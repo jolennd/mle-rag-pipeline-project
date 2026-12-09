@@ -101,3 +101,24 @@ def test_index_config_recorded(index_module, tiny_chunks, fake_embedder):
         "embedding_revision": MODEL_REVISION,
     }
     assert expected.items() <= config.items()
+
+
+def test_close_allows_second_build_with_storage_path(
+    index_module, tiny_chunks, fake_embedder, tmp_path, monkeypatch
+):
+    """BuiltIndex.close() releases the storage folder so a second build in one process works."""
+    monkeypatch.setenv("VECTOR_STORAGE_PATH", str(tmp_path / "qdrant_store"))
+
+    first = _build(index_module, tiny_chunks, fake_embedder)
+    first_ids = sorted(p.id for p in first.client.scroll(COLLECTION, limit=100)[0])
+    first.close()
+
+    second = _build(index_module, tiny_chunks, fake_embedder)
+    try:
+        assert second.client.count(COLLECTION).count == len(tiny_chunks)
+        second_ids = sorted(
+            p.id for p in second.client.scroll(COLLECTION, limit=100)[0]
+        )
+        assert second_ids == first_ids
+    finally:
+        second.close()
