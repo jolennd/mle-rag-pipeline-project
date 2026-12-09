@@ -18,7 +18,8 @@ words can be wrongly accepted (documented in ADR 5 and tests R19).
 
 Stopwords (STOPWORDS): the, and, for, how, do, does, did, can, could, are, is, was, were,
 be, been, with, from, that, this, these, those, what, when, where, which, who, why, have,
-has, had, you, your, my, our, not, but, any, its, they, them, there, their, will, would.
+has, had, you, your, my, our, not, but, any, its, they, them, there, their, will, would,
+should, must, may, might, because, about, into, than, then.
 
 Stemmer (`stem`), deterministic suffix stripping, no dependency. Every strip keeps a stem of
 at least 3 characters, otherwise that rule is skipped. Words are lowercase letters and digits.
@@ -83,6 +84,15 @@ STOPWORDS = (
     "their",
     "will",
     "would",
+    "should",
+    "must",
+    "may",
+    "might",
+    "because",
+    "about",
+    "into",
+    "than",
+    "then",
 )
 MIN_STEM_LENGTH = 3
 MIN_TERM_LENGTH = 3
