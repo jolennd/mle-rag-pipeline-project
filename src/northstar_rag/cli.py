@@ -10,6 +10,7 @@ from dotenv import find_dotenv, load_dotenv
 from northstar_rag import calibration, config, index, ingestion
 
 FORMATS = ("text", "json")
+YES_NO = {True: "yes", False: "no", None: "n/a"}
 format_option = click.option(
     "--format",
     "output_format",
@@ -200,10 +201,13 @@ def calibrate_command(ctx: click.Context, output_format: str) -> None:
         lines += ["", f"Mode: {mode}"]
         for case in report["cases"]:
             top = case["top_k_chunks"][0]
-            hit = {True: "yes", False: "no", None: "n/a"}[case["expected_in_top_k"]]
+            hit = YES_NO[case["expected_in_top_k"]]
+            terms_flag = YES_NO[case["terms_in_top_k_context"]]
             lines.append(
                 f"  {case['id']}: top-1 {case['top1_score']:.4f} ({top['document_id']}), "
-                f"expected in top-k: {hit}, first correct rank: {case['first_correct_rank'] or 'n/a'}"
+                f"expected in top-k: {hit}, first correct rank: {case['first_correct_rank'] or 'n/a'}, "
+                f"first term rank: {case['first_term_rank'] or 'n/a'}, "
+                f"terms in top-k: {terms_flag}"
             )
         lines += [
             f"  Lowest supported top-1: {_fmt(report['lowest_supported_top1'])}",

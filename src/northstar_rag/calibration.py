@@ -96,6 +96,32 @@ def load_cases(path: Path) -> list[CalibrationCase]:
     return cases
 
 
+def _normalize(text: str) -> str:
+    """Lowercase and collapse whitespace. Required terms are matched this way."""
+    return " ".join(text.lower().split())
+
+
+def _term_fields(
+    case: CalibrationCase, ranking: list, top_k: int
+) -> tuple[int | None, bool | None]:
+    """Return (first_term_rank, terms_in_top_k_context) for the required terms.
+
+    first_term_rank is the 1-based rank of the first chunk whose text holds all the terms.
+    terms_in_top_k_context is true when every term is in at least one of the top_k chunks.
+    The chunk text is used, never the title. Both are None when the case has no terms.
+    """
+    if not case.required_terms:
+        return None, None
+    terms = [_normalize(term) for term in case.required_terms]
+    texts = [_normalize(r.text) for r in ranking]
+    first = next(
+        (n for n, text in enumerate(texts, start=1) if all(t in text for t in terms)),
+        None,
+    )
+    in_context = all(any(t in text for text in texts[:top_k]) for t in terms)
+    return first, in_context
+
+
 def _score_case(case: CalibrationCase, ranking: list, top_k: int) -> dict:
     """Describe one case in one mode, given the full ranking of every chunk."""
     rank = None
@@ -108,6 +134,7 @@ def _score_case(case: CalibrationCase, ranking: list, top_k: int) -> dict:
             ),
             None,
         )
+    first_term_rank, terms_in_context = _term_fields(case, ranking, top_k)
     return {
         "id": case.id,
         "question": case.question,
@@ -127,6 +154,8 @@ def _score_case(case: CalibrationCase, ranking: list, top_k: int) -> dict:
         if case.expected_sources
         else None,
         "first_correct_rank": rank,
+        "first_term_rank": first_term_rank,
+        "terms_in_top_k_context": terms_in_context,
     }
 
 
