@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 CHUNK_MODES = ("paragraph", "document")
-DEFAULT_CHUNK_MODE = "paragraph"
+DEFAULT_CHUNK_MODE = "document"
 
 
 class SourceMismatchError(Exception):
@@ -43,7 +43,7 @@ def _sha256(path: Path) -> str:
 
 
 def chunk_mode_from_env() -> str:
-    """Read CHUNK_MODE from the environment. Unset means paragraph, unknown fails."""
+    """Read CHUNK_MODE from the environment. Unset means document, unknown fails."""
     mode = os.environ.get("CHUNK_MODE") or DEFAULT_CHUNK_MODE
     _check_mode(mode)
     return mode

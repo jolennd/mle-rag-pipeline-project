@@ -18,7 +18,7 @@ Source and refresh rate: 10 Markdown files in `data/knowledge_base/` (22 paragra
 
 Natural key of the source: `document_id` is the filename stem (for example `billing-refunds`). Chunk key is `(document_id, chunk_index)`.
 
-Grain of the output: The index has one point per chunk. Default chunking mode `paragraph`: 22 chunks. Baseline mode `document`: 10 chunks. The evaluation report has one row per question in `questions.json`.
+Grain of the output: The index has one point per chunk. Default and primary chunking mode `document`: 10 chunks. Comparison mode `paragraph`: 22 chunks. The evaluation report has one row per question in `questions.json`.
 
 Tables: none. The outputs are a vector index and a report (see ADR 0001).
 
@@ -37,7 +37,7 @@ First check that fails when the output is wrong: the source hash manifest test (
 ## Decisions taken (details in `docs/adr/`)
 1. Index backend: Qdrant local mode (ADR 0002).
 2. Embedding model: `sentence-transformers/all-MiniLM-L6-v2` at a pinned revision (ADR 0003).
-3. Chunking: paragraph mode primary, whole-document baseline, selected by environment setting (ADR 0004).
+3. Chunking: document mode primary and default, paragraph mode as the comparison row, selected by environment setting (ADR 0004).
 4. Abstention: layered rule, score-only kept as the baseline row (ADR 0005).
 
 ## Optional probe set
