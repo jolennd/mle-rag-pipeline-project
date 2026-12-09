@@ -106,4 +106,11 @@ def test_calibrate_with_real_model_on_real_calibration(
         for case in report["cases"]:
             assert -1.0 - 1e-6 <= case["top1_score"] <= 1.0 + 1e-6  # float rounding
             assert len(case["top_k_chunks"]) == data["top_k"]
+            rank = case[
+                "first_term_rank"
+            ]  # new keys: present, with the right types only
+            assert rank is None or (
+                isinstance(rank, int) and not isinstance(rank, bool) and rank >= 1
+            )
+            assert case["terms_in_top_k_context"] in (None, True, False)
     assert attempts == []
