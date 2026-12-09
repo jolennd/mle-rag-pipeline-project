@@ -10,7 +10,7 @@ Components (package `src/northstar_rag/`, thin `click` CLI with `--format json`)
 | `evaluation.py` | recall@k, MRR, decision accuracy, rubric-based answer relevance and faithfulness, per-question table, report writer. |
 | `cli.py` | Console script `northstar-rag` (click group `main`, `--format text|json`). Now: `rebuild` (rebuild the index from the sources), `summary` (chunk counts and a sample chunk) and `calibrate` (score the calibration cases in both modes, no threshold). Later: `ask`, `evaluate`. |
 
-Flow: knowledge base -> chunk -> embed -> Qdrant collection. Question -> top-k -> layer 1 (score) -> layer 2 (term coverage) -> layer 3 (exclude flagged chunks) -> accepted evidence or abstain -> cited answer -> citation validator -> result.
+Flow: knowledge base -> chunk -> embed -> Qdrant collection. Question -> top-k -> layer 3 (drop flagged paragraphs) -> layer 1 (score) -> layer 2 (term coverage) -> evidence or abstain -> cited answer -> citation validator -> result.
 
 ## Decisions (see `docs/adr/` for reasons)
 - **Index:** Qdrant local mode. In memory by default. An optional storage path comes from the environment. Chunk metadata is stored as the payload next to the vector, so there is no sidecar file to keep in sync. One command rebuilds from the sources.
@@ -24,7 +24,7 @@ Flow: knowledge base -> chunk -> embed -> Qdrant collection. Question -> top-k -
 - **Abstention (layered):**
   1. Score threshold on the top-1 cosine score, set from the calibration score gap. The `MIN_SCORE_DOCUMENT`, `MIN_SCORE_PARAGRAPH` and `MIN_TERM_COVERAGE` values in `.env.example` are placeholders chosen at the freeze commit, not chosen values. The threshold is chosen per chunking mode and both are recorded.
   2. Tolerant term coverage on the accepted evidence (stemming or a fraction of the question's distinctive terms). The minimum coverage is an environment setting. Limitation: paraphrase. A question that uses different words from the source can be wrongly rejected, and a question that reuses source words can be wrongly accepted. In paragraph mode the hazard is chunk-level coverage: the needed term may sit in a neighbouring paragraph of the same document.
-  3. Chunks flagged as embedded instructions never count as answer evidence. A question about retrieved-content safety must still be answerable from the unflagged chunks of `retrieved-content-safety`.
+  3. Flagged paragraphs never count as answer evidence. Layer 3 runs first, on the retrieved list. A chunk is split into paragraphs (blank-line split, as in ingestion), flagged paragraphs are dropped and the rest stays as evidence under the same document id. A chunk with no unflagged paragraph left is dropped entirely. This holds in both chunking modes. A question about retrieved-content safety must still be answerable from the unflagged chunks of `retrieved-content-safety`.
   - Score-only is kept as the baseline row of the calibration table.
   - Hypotheses to test, not facts: cal04 and cal05 score high but should abstain, and cal06 scores low.
 - **Safety:** retrieved text is data. The prompt separates instructions from evidence. The generator output is checked: every `[document-id]` must be in the retrieved evidence, otherwise the answer is rejected. The malicious example is built from pieces in tests so that a plain search does not match.
