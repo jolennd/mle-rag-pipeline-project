@@ -16,7 +16,7 @@ Contract these tests fix for src/northstar_rag/cli.py (proposed names):
   The sample is the first chunk, in the current chunk mode.
 - Settings, all from the environment (names for .env.example), with defaults:
   KNOWLEDGE_BASE_DIR (data/knowledge_base), INDEX_COLLECTION (northstar_kb),
-  SOURCE_MANIFEST_PATH (data/source_manifest.json), CHUNK_MODE (paragraph),
+  SOURCE_MANIFEST_PATH (data/source_manifest.json), CHUNK_MODE (document),
   VECTOR_STORAGE_PATH (empty, in memory). Relative paths are relative to the working directory.
 
 No model is loaded and no evaluation file is read.
@@ -46,31 +46,45 @@ def test_rebuild_is_idempotent(run, monkeypatch, tmp_path, storage):
     assert second.exit_code == 0, second.stderr
 
     a, b = json.loads(first.stdout), json.loads(second.stdout)
-    assert a["point_count"] == b["point_count"] == 22
+    # CHUNK_MODE is unset, so the default mode (document) gives one point per document.
+    assert a["chunk_mode"] == b["chunk_mode"] == "document"
+    assert a["point_count"] == b["point_count"] == 10
     assert a["point_ids"] == b["point_ids"]
-    assert len(set(a["point_ids"])) == 22
+    assert len(set(a["point_ids"])) == 10
 
     if storage == "disk":
         # The collection really lives in the storage folder and the client was closed.
         client = QdrantClient(path=str(store))
         try:
-            assert client.count("northstar_kb").count == 22
+            assert client.count("northstar_kb").count == 10
         finally:
             client.close()
+
+
+# R7
+def test_rebuild_in_paragraph_mode_gives_one_point_per_paragraph(run, monkeypatch):
+    """CHUNK_MODE=paragraph still works and gives the 22 paragraph chunks."""
+    monkeypatch.setenv("CHUNK_MODE", "paragraph")
+    result = run("rebuild", "--format", "json")
+    assert result.exit_code == 0, result.stderr
+    data = json.loads(result.stdout)
+    assert data["chunk_mode"] == "paragraph"
+    assert data["point_count"] == 22
+    assert len(set(data["point_ids"])) == 22
 
 
 # R9
 def test_summary_shows_counts_and_sample_chunk(run, kb_dir):
     """Summary gives the document count, chunks per mode and one sample chunk with metadata."""
     documents = ingestion.load_documents(kb_dir)
-    first_chunk = ingestion.chunk_documents(documents, "paragraph")[0]
+    first_chunk = ingestion.chunk_documents(documents, "document")[0]
 
     result = run("summary", "--format", "json")
     assert result.exit_code == 0, result.stderr
     data = json.loads(result.stdout)
     assert data["document_count"] == 10
     assert data["chunk_counts"] == {"paragraph": 22, "document": 10}
-    assert data["chunk_mode"] == "paragraph"
+    assert data["chunk_mode"] == "document"
     assert data["sample_chunk"] == {
         "document_id": first_chunk.document_id,
         "title": first_chunk.title,
@@ -130,7 +144,8 @@ def test_text_format_is_default_and_unknown_format_is_rejected(run):
     result = run("rebuild")
     assert result.exit_code == 0, result.stderr
     for expected in (
-        "22",
+        "10",
+        "document",
         "northstar_kb",
         PINNED_EMBEDDING_MODEL,
         PINNED_EMBEDDING_REVISION,

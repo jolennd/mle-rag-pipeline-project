@@ -4,7 +4,7 @@ Contract these tests fix for src/northstar_rag/ingestion.py:
 - load_documents(kb_dir) -> list of documents, sorted by document_id
 - chunk_documents(documents, mode) -> list of chunks, mode is "paragraph" or "document"
 - verify_sources(kb_dir, manifest_path) -> None, raises SourceMismatchError on any difference
-- chunk_mode_from_env() -> reads CHUNK_MODE, returns "paragraph" when unset,
+- chunk_mode_from_env() -> reads CHUNK_MODE, returns "document" when unset (ADR 4 amendment),
   raises ValueError for an unknown mode
 - chunk attributes: document_id, title, chunk_index (0-based), source_hash,
   text (the chunk body) and embedding_text (title prepended, what gets embedded)
@@ -126,9 +126,9 @@ def test_chunk_counts_per_mode(ingestion, kb_dir):
 def test_unknown_chunk_mode_fails(ingestion, tiny_kb, monkeypatch):
     documents = ingestion.load_documents(tiny_kb)
 
-    # With CHUNK_MODE unset the default is paragraph (ADR 4).
+    # With CHUNK_MODE unset the default is document (ADR 4 amendment, 2026-12-09).
     monkeypatch.delenv("CHUNK_MODE", raising=False)
-    assert ingestion.chunk_mode_from_env() == "paragraph"
+    assert ingestion.chunk_mode_from_env() == "document"
 
     # The mode comes from the environment.
     monkeypatch.setenv("CHUNK_MODE", "document")
