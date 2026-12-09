@@ -103,22 +103,28 @@ def load_documents(kb_dir: Path) -> list[Document]:
 
 
 def chunk_documents(documents: list[Document], mode: str) -> list[Chunk]:
-    """Chunk by `paragraph` (one per paragraph) or `document` (one per document)."""
+    """Chunk by `paragraph` (one per paragraph) or `document` (one per document).
+
+    In document mode `text` joins the paragraphs with a blank line, so a later step can still
+    find the paragraphs (layer 3 drops flagged paragraphs). `embedding_text` joins them with a
+    single space, as before, so the vectors do not depend on this choice.
+    """
     _check_mode(mode)
     chunks = []
     for doc in documents:
-        bodies = (
-            list(doc.paragraphs) if mode == "paragraph" else [" ".join(doc.paragraphs)]
-        )
-        for index, body in enumerate(bodies):
+        if mode == "paragraph":
+            bodies = [(paragraph, paragraph) for paragraph in doc.paragraphs]
+        else:
+            bodies = [("\n\n".join(doc.paragraphs), " ".join(doc.paragraphs))]
+        for index, (text, embedded_body) in enumerate(bodies):
             chunks.append(
                 Chunk(
                     document_id=doc.document_id,
                     title=doc.title,
                     chunk_index=index,
                     source_hash=doc.source_hash,
-                    text=body,
-                    embedding_text=f"{doc.title}\n\n{body}",
+                    text=text,
+                    embedding_text=f"{doc.title}\n\n{embedded_body}",
                 )
             )
     return chunks
