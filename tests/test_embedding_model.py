@@ -5,12 +5,14 @@ never downloads: offline mode is forced. `make validate-gates` skips it (`-m "no
 No other test may load the real model.
 """
 
+import json
 import socket
 
 import numpy as np
 import pytest
+from click.testing import CliRunner
 
-from northstar_rag import embedding, index, ingestion
+from northstar_rag import cli, embedding, index, ingestion
 
 
 @pytest.mark.model
@@ -59,4 +61,49 @@ def test_real_embedder_from_local_cache_builds_real_index(monkeypatch, kb_dir):
         assert config["embedding_revision"] == revision
     finally:
         built.close()
+    assert attempts == []
+
+
+@pytest.mark.model
+def test_calibrate_with_real_model_on_real_calibration(
+    monkeypatch, tmp_path, kb_dir, manifest_path
+):
+    """Calibrate runs with the real model on the real calibration.json: 6 cases, 2 modes, scores in range."""
+    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
+    monkeypatch.setattr("huggingface_hub.constants.HF_HUB_OFFLINE", True)
+    attempts = []
+
+    def no_network(self, address):
+        attempts.append(address)
+        raise AssertionError(f"network attempt to {address!r}")
+
+    monkeypatch.setattr(socket.socket, "connect", no_network)
+
+    # Run from an empty temp folder with absolute paths, so no .env or relative path is involved.
+    monkeypatch.chdir(tmp_path)
+    for name in (
+        "EMBEDDING_MODEL",
+        "EMBEDDING_REVISION",
+        "VECTOR_STORAGE_PATH",
+        "CHUNK_MODE",
+        "TOP_K",
+    ):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("KNOWLEDGE_BASE_DIR", str(kb_dir))
+    monkeypatch.setenv("SOURCE_MANIFEST_PATH", str(manifest_path))
+    monkeypatch.setenv(
+        "CALIBRATION_PATH", str(kb_dir.parent / "evaluation" / "calibration.json")
+    )
+
+    # No embedder factory is passed, so the command loads the real embedder.
+    result = CliRunner().invoke(cli.main, ["calibrate", "--format", "json"])
+    assert result.exit_code == 0, result.stderr
+
+    data = json.loads(result.stdout)
+    assert set(data["modes"]) == {"paragraph", "document"}
+    for report in data["modes"].values():
+        assert len(report["cases"]) == 6
+        for case in report["cases"]:
+            assert -1.0 <= case["top1_score"] <= 1.0
+            assert len(case["top_k_chunks"]) == data["top_k"]
     assert attempts == []

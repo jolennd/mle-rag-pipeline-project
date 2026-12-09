@@ -22,55 +22,14 @@ Contract these tests fix for src/northstar_rag/cli.py (proposed names):
 No model is loaded and no evaluation file is read.
 """
 
-import importlib
 import json
 import re
-import shutil
 
 import pytest
-from click.testing import CliRunner
 from qdrant_client import QdrantClient
 
 from northstar_rag import ingestion
 from northstar_rag.config import PINNED_EMBEDDING_MODEL, PINNED_EMBEDDING_REVISION
-
-SETTINGS = (
-    "KNOWLEDGE_BASE_DIR",
-    "INDEX_COLLECTION",
-    "SOURCE_MANIFEST_PATH",
-    "CHUNK_MODE",
-    "VECTOR_STORAGE_PATH",
-    "EMBEDDING_MODEL",
-    "EMBEDDING_REVISION",
-)
-
-
-@pytest.fixture
-def project_dir(tmp_path, monkeypatch, kb_dir, manifest_path):
-    """A temp working directory holding a copy of the real knowledge base and manifest.
-
-    All settings are unset, so the defaults apply and nothing is written to the repo.
-    """
-    for name in SETTINGS:
-        monkeypatch.delenv(name, raising=False)
-    shutil.copytree(kb_dir, tmp_path / "data" / "knowledge_base")
-    shutil.copy(manifest_path, tmp_path / "data" / "source_manifest.json")
-    monkeypatch.chdir(tmp_path)
-    return tmp_path
-
-
-@pytest.fixture
-def run(project_dir, fake_embedder):
-    """Invoke the CLI in process with the fake embedder passed through the factory."""
-    cli = importlib.import_module("northstar_rag.cli")
-    runner = CliRunner()
-
-    def _run(*args):
-        return runner.invoke(
-            cli.main, list(args), obj={"embedder_factory": lambda: fake_embedder}
-        )
-
-    return _run
 
 
 # R7
