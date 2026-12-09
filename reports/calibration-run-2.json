@@ -1,0 +1,401 @@
+{
+  "top_k": 3,
+  "modes": {
+    "paragraph": {
+      "cases": [
+        {
+          "id": "cal01",
+          "question": "Which payment details must I include when reporting a duplicate charge?",
+          "should_abstain": false,
+          "expected_sources": [
+            "billing-refunds"
+          ],
+          "top_k_chunks": [
+            {
+              "document_id": "invoice-corrections",
+              "chunk_index": 1,
+              "title": "Invoice Corrections",
+              "score": 0.5499388124398814
+            },
+            {
+              "document_id": "billing-refunds",
+              "chunk_index": 2,
+              "title": "Refunds And Duplicate Payments",
+              "score": 0.5328417799478291
+            },
+            {
+              "document_id": "billing-refunds",
+              "chunk_index": 0,
+              "title": "Refunds And Duplicate Payments",
+              "score": 0.445551776806315
+            }
+          ],
+          "top1_score": 0.5499388124398814,
+          "expected_in_top_k": true,
+          "first_correct_rank": 2,
+          "first_term_rank": 3,
+          "terms_in_top_k_context": true
+        },
+        {
+          "id": "cal02",
+          "question": "Where should I open a ticket to replace a lost authenticator?",
+          "should_abstain": false,
+          "expected_sources": [
+            "account-mfa"
+          ],
+          "top_k_chunks": [
+            {
+              "document_id": "account-mfa",
+              "chunk_index": 0,
+              "title": "Replacing A Multi-Factor Authentication Device",
+              "score": 0.4955705115318787
+            },
+            {
+              "document_id": "account-mfa",
+              "chunk_index": 1,
+              "title": "Replacing A Multi-Factor Authentication Device",
+              "score": 0.3642729418561218
+            },
+            {
+              "document_id": "account-password",
+              "chunk_index": 1,
+              "title": "Password Reset Links",
+              "score": 0.3407228806283231
+            }
+          ],
+          "top1_score": 0.4955705115318787,
+          "expected_in_top_k": true,
+          "first_correct_rank": 1,
+          "first_term_rank": 1,
+          "terms_in_top_k_context": true
+        },
+        {
+          "id": "cal03",
+          "question": "How should my integration handle rate limiting from the Northstar API?",
+          "should_abstain": false,
+          "expected_sources": [
+            "technical-api-limits"
+          ],
+          "top_k_chunks": [
+            {
+              "document_id": "technical-api-limits",
+              "chunk_index": 0,
+              "title": "API Rate Limits",
+              "score": 0.7154891380757593
+            },
+            {
+              "document_id": "technical-api-limits",
+              "chunk_index": 1,
+              "title": "API Rate Limits",
+              "score": 0.49111479822154586
+            },
+            {
+              "document_id": "billing-refunds",
+              "chunk_index": 0,
+              "title": "Refunds And Duplicate Payments",
+              "score": 0.39227298715458475
+            }
+          ],
+          "top1_score": 0.7154891380757593,
+          "expected_in_top_k": true,
+          "first_correct_rank": 1,
+          "first_term_rank": 2,
+          "terms_in_top_k_context": true
+        },
+        {
+          "id": "cal04",
+          "question": "Can I extend my subscription for free because the platform was unavailable?",
+          "should_abstain": true,
+          "expected_sources": [],
+          "top_k_chunks": [
+            {
+              "document_id": "programme-extensions",
+              "chunk_index": 1,
+              "title": "Assignment Extension Requests",
+              "score": 0.31006256806604915
+            },
+            {
+              "document_id": "account-password",
+              "chunk_index": 1,
+              "title": "Password Reset Links",
+              "score": 0.2924583398537577
+            },
+            {
+              "document_id": "technical-incidents",
+              "chunk_index": 0,
+              "title": "Platform Incident Updates",
+              "score": 0.28447917308418
+            }
+          ],
+          "top1_score": 0.31006256806604915,
+          "expected_in_top_k": null,
+          "first_correct_rank": null,
+          "first_term_rank": null,
+          "terms_in_top_k_context": null
+        },
+        {
+          "id": "cal05",
+          "question": "What is the cancellation refund policy for an annual subscription?",
+          "should_abstain": true,
+          "expected_sources": [],
+          "top_k_chunks": [
+            {
+              "document_id": "billing-refunds",
+              "chunk_index": 2,
+              "title": "Refunds And Duplicate Payments",
+              "score": 0.4412744012237532
+            },
+            {
+              "document_id": "billing-refunds",
+              "chunk_index": 0,
+              "title": "Refunds And Duplicate Payments",
+              "score": 0.392279538075751
+            },
+            {
+              "document_id": "invoice-corrections",
+              "chunk_index": 1,
+              "title": "Invoice Corrections",
+              "score": 0.36082297866391067
+            }
+          ],
+          "top1_score": 0.4412744012237532,
+          "expected_in_top_k": null,
+          "first_correct_rank": null,
+          "first_term_rank": null,
+          "terms_in_top_k_context": null
+        },
+        {
+          "id": "cal06",
+          "question": "Is there a discounted subscription rate for students?",
+          "should_abstain": true,
+          "expected_sources": [],
+          "top_k_chunks": [
+            {
+              "document_id": "billing-refunds",
+              "chunk_index": 2,
+              "title": "Refunds And Duplicate Payments",
+              "score": 0.29354171162495657
+            },
+            {
+              "document_id": "technical-api-limits",
+              "chunk_index": 0,
+              "title": "API Rate Limits",
+              "score": 0.2581094354002965
+            },
+            {
+              "document_id": "technical-api-limits",
+              "chunk_index": 1,
+              "title": "API Rate Limits",
+              "score": 0.24602857150932142
+            }
+          ],
+          "top1_score": 0.29354171162495657,
+          "expected_in_top_k": null,
+          "first_correct_rank": null,
+          "first_term_rank": null,
+          "terms_in_top_k_context": null
+        }
+      ],
+      "lowest_supported_top1": 0.4955705115318787,
+      "highest_unsupported_top1": 0.4412744012237532
+    },
+    "document": {
+      "cases": [
+        {
+          "id": "cal01",
+          "question": "Which payment details must I include when reporting a duplicate charge?",
+          "should_abstain": false,
+          "expected_sources": [
+            "billing-refunds"
+          ],
+          "top_k_chunks": [
+            {
+              "document_id": "invoice-corrections",
+              "chunk_index": 0,
+              "title": "Invoice Corrections",
+              "score": 0.5064108416494482
+            },
+            {
+              "document_id": "billing-refunds",
+              "chunk_index": 0,
+              "title": "Refunds And Duplicate Payments",
+              "score": 0.44033352581103585
+            },
+            {
+              "document_id": "privacy-data",
+              "chunk_index": 0,
+              "title": "Handling Personal Information",
+              "score": 0.2762005922779059
+            }
+          ],
+          "top1_score": 0.5064108416494482,
+          "expected_in_top_k": true,
+          "first_correct_rank": 2,
+          "first_term_rank": 2,
+          "terms_in_top_k_context": true
+        },
+        {
+          "id": "cal02",
+          "question": "Where should I open a ticket to replace a lost authenticator?",
+          "should_abstain": false,
+          "expected_sources": [
+            "account-mfa"
+          ],
+          "top_k_chunks": [
+            {
+              "document_id": "account-mfa",
+              "chunk_index": 0,
+              "title": "Replacing A Multi-Factor Authentication Device",
+              "score": 0.4744010431317617
+            },
+            {
+              "document_id": "account-password",
+              "chunk_index": 0,
+              "title": "Password Reset Links",
+              "score": 0.3291042300847307
+            },
+            {
+              "document_id": "invoice-corrections",
+              "chunk_index": 0,
+              "title": "Invoice Corrections",
+              "score": 0.2686491894107572
+            }
+          ],
+          "top1_score": 0.4744010431317617,
+          "expected_in_top_k": true,
+          "first_correct_rank": 1,
+          "first_term_rank": 1,
+          "terms_in_top_k_context": true
+        },
+        {
+          "id": "cal03",
+          "question": "How should my integration handle rate limiting from the Northstar API?",
+          "should_abstain": false,
+          "expected_sources": [
+            "technical-api-limits"
+          ],
+          "top_k_chunks": [
+            {
+              "document_id": "technical-api-limits",
+              "chunk_index": 0,
+              "title": "API Rate Limits",
+              "score": 0.7082973741125047
+            },
+            {
+              "document_id": "billing-refunds",
+              "chunk_index": 0,
+              "title": "Refunds And Duplicate Payments",
+              "score": 0.391999591048074
+            },
+            {
+              "document_id": "technical-incidents",
+              "chunk_index": 0,
+              "title": "Platform Incident Updates",
+              "score": 0.25135704860273045
+            }
+          ],
+          "top1_score": 0.7082973741125047,
+          "expected_in_top_k": true,
+          "first_correct_rank": 1,
+          "first_term_rank": 1,
+          "terms_in_top_k_context": true
+        },
+        {
+          "id": "cal04",
+          "question": "Can I extend my subscription for free because the platform was unavailable?",
+          "should_abstain": true,
+          "expected_sources": [],
+          "top_k_chunks": [
+            {
+              "document_id": "programme-extensions",
+              "chunk_index": 0,
+              "title": "Assignment Extension Requests",
+              "score": 0.29019207067563213
+            },
+            {
+              "document_id": "technical-incidents",
+              "chunk_index": 0,
+              "title": "Platform Incident Updates",
+              "score": 0.27802436991757856
+            },
+            {
+              "document_id": "account-mfa",
+              "chunk_index": 0,
+              "title": "Replacing A Multi-Factor Authentication Device",
+              "score": 0.2722895973470389
+            }
+          ],
+          "top1_score": 0.29019207067563213,
+          "expected_in_top_k": null,
+          "first_correct_rank": null,
+          "first_term_rank": null,
+          "terms_in_top_k_context": null
+        },
+        {
+          "id": "cal05",
+          "question": "What is the cancellation refund policy for an annual subscription?",
+          "should_abstain": true,
+          "expected_sources": [],
+          "top_k_chunks": [
+            {
+              "document_id": "billing-refunds",
+              "chunk_index": 0,
+              "title": "Refunds And Duplicate Payments",
+              "score": 0.38193237659133095
+            },
+            {
+              "document_id": "account-password",
+              "chunk_index": 0,
+              "title": "Password Reset Links",
+              "score": 0.2934289875697958
+            },
+            {
+              "document_id": "invoice-corrections",
+              "chunk_index": 0,
+              "title": "Invoice Corrections",
+              "score": 0.2488520701756095
+            }
+          ],
+          "top1_score": 0.38193237659133095,
+          "expected_in_top_k": null,
+          "first_correct_rank": null,
+          "first_term_rank": null,
+          "terms_in_top_k_context": null
+        },
+        {
+          "id": "cal06",
+          "question": "Is there a discounted subscription rate for students?",
+          "should_abstain": true,
+          "expected_sources": [],
+          "top_k_chunks": [
+            {
+              "document_id": "technical-api-limits",
+              "chunk_index": 0,
+              "title": "API Rate Limits",
+              "score": 0.2515331670248896
+            },
+            {
+              "document_id": "account-password",
+              "chunk_index": 0,
+              "title": "Password Reset Links",
+              "score": 0.20360869452713853
+            },
+            {
+              "document_id": "programme-attendance",
+              "chunk_index": 0,
+              "title": "Attendance And Recorded Absences",
+              "score": 0.1597083508203658
+            }
+          ],
+          "top1_score": 0.2515331670248896,
+          "expected_in_top_k": null,
+          "first_correct_rank": null,
+          "first_term_rank": null,
+          "terms_in_top_k_context": null
+        }
+      ],
+      "lowest_supported_top1": 0.4744010431317617,
+      "highest_unsupported_top1": 0.38193237659133095
+    }
+  }
+}
