@@ -29,9 +29,12 @@ def point_id(document_id: str, chunk_index: int) -> str:
     return str(uuid.uuid5(_ID_NAMESPACE, f"{document_id}:{chunk_index}"))
 
 
-def _open_client() -> QdrantClient:
-    """In-memory by default. VECTOR_STORAGE_PATH keeps it on disk. Local mode only."""
-    path = os.environ.get("VECTOR_STORAGE_PATH")
+def _open_client(persist: bool = True) -> QdrantClient:
+    """In-memory by default. VECTOR_STORAGE_PATH keeps it on disk. Local mode only.
+
+    With persist=False the storage path is ignored, so several collections can be built.
+    """
+    path = os.environ.get("VECTOR_STORAGE_PATH") if persist else None
     return QdrantClient(path=path) if path else QdrantClient(":memory:")
 
 
@@ -43,11 +46,12 @@ def build_index(
     embedding_model: str,
     embedding_revision: str,
     chunk_mode: str,
+    persist: bool = True,
 ) -> BuiltIndex:
     """Embed each chunk's embedding_text and store one point per chunk."""
     if not chunks:
         raise ValueError("No chunks to index")
-    client = _open_client()
+    client = _open_client(persist)
     if client.collection_exists(collection_name):
         client.delete_collection(collection_name)
     client.create_collection(

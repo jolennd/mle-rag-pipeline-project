@@ -7,7 +7,7 @@ from pathlib import Path
 import click
 from dotenv import find_dotenv, load_dotenv
 
-from northstar_rag import config, index, ingestion
+from northstar_rag import calibration, config, index, ingestion
 
 FORMATS = ("text", "json")
 format_option = click.option(
@@ -145,3 +145,68 @@ def summary(output_format: str) -> None:
             *[f"  {key}: {value}" for key, value in sample_chunk.items()],
         ],
     )
+
+
+def _fmt(value: float | None) -> str:
+    return "none" if value is None else f"{value:.4f}"
+
+
+@main.command("calibrate")
+@format_option
+@click.pass_context
+def calibrate_command(ctx: click.Context, output_format: str) -> None:
+    """Score every calibration case in both chunking modes. Chooses no threshold."""
+    kb_dir = Path(
+        config.env_or_default("KNOWLEDGE_BASE_DIR", config.DEFAULT_KNOWLEDGE_BASE_DIR)
+    )
+    manifest = Path(
+        config.env_or_default(
+            "SOURCE_MANIFEST_PATH", config.DEFAULT_SOURCE_MANIFEST_PATH
+        )
+    )
+    cases_path = Path(
+        config.env_or_default("CALIBRATION_PATH", config.DEFAULT_CALIBRATION_PATH)
+    )
+    collection = config.env_or_default(
+        "INDEX_COLLECTION", config.DEFAULT_INDEX_COLLECTION
+    )
+    try:
+        from northstar_rag import (
+            embedding,
+        )  # lazy: importing it loads sentence-transformers
+
+        top_k = config.top_k_from_env()
+        cases = calibration.load_cases(
+            cases_path
+        )  # refuses questions.json before opening it
+        ingestion.verify_sources(kb_dir, manifest)
+        documents = ingestion.load_documents(kb_dir)
+        model_name, revision = embedding.resolve_model_and_revision()
+        factory: Callable = ctx.obj.get("embedder_factory", embedding.load_embedder)
+        result = calibration.calibrate(
+            cases,
+            documents,
+            factory(),
+            top_k=top_k,
+            collection_prefix=collection,
+            embedding_model=model_name,
+            embedding_revision=revision,
+        )
+    except (ValueError, OSError, ingestion.SourceMismatchError) as error:
+        raise click.ClickException(str(error)) from error
+
+    lines = [f"Top-k: {top_k}"]
+    for mode, report in result["modes"].items():
+        lines += ["", f"Mode: {mode}"]
+        for case in report["cases"]:
+            top = case["top_k_chunks"][0]
+            hit = {True: "yes", False: "no", None: "n/a"}[case["expected_in_top_k"]]
+            lines.append(
+                f"  {case['id']}: top-1 {case['top1_score']:.4f} ({top['document_id']}), "
+                f"expected in top-k: {hit}, first correct rank: {case['first_correct_rank'] or 'n/a'}"
+            )
+        lines += [
+            f"  Lowest supported top-1: {_fmt(report['lowest_supported_top1'])}",
+            f"  Highest unsupported top-1: {_fmt(report['highest_unsupported_top1'])}",
+        ]
+    _emit(result, output_format, lines)
