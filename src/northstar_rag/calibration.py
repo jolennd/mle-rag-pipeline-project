@@ -76,10 +76,16 @@ def _parse_case(position: int, raw: object) -> CalibrationCase:
     )
 
 
-def load_cases(path: Path) -> list[CalibrationCase]:
-    """Load and validate the cases. The final question file is refused before it is opened."""
+def load_cases(
+    path: Path, *, allow_final_questions: bool = False
+) -> list[CalibrationCase]:
+    """Load and validate the cases. The final question file is refused before it is opened.
+
+    Only the `evaluate` command passes allow_final_questions=True, for the single final run.
+    """
     path = Path(path)
-    refuse_final_questions(path)
+    if not allow_final_questions:
+        refuse_final_questions(path)
     if not path.is_file():
         raise CalibrationError(f"Calibration file not found: {path}")
     try:

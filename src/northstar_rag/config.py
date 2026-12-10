@@ -13,6 +13,8 @@ DEFAULT_INDEX_COLLECTION = "northstar_kb"
 DEFAULT_SOURCE_MANIFEST_PATH = "data/source_manifest.json"
 DEFAULT_CALIBRATION_PATH = "data/evaluation/calibration.json"
 DEFAULT_TOP_K = 3
+DEFAULT_FROZEN_SETTINGS_PATH = "config/frozen_settings.json"
+DEFAULT_FROZEN_RECORD_PATH = "reports/frozen-calibration.json"
 
 
 def env_or_default(name: str, default: str) -> str:
@@ -36,6 +38,11 @@ def frozen_settings_path_from_env() -> Path | None:
     """The file chosen by FROZEN_SETTINGS_PATH, or None when it is unset or empty."""
     raw = os.environ.get("FROZEN_SETTINGS_PATH")
     return Path(raw) if raw else None
+
+
+def frozen_record_path_from_env() -> Path:
+    """The stored calibration record that holds the settings hash."""
+    return Path(env_or_default("FROZEN_RECORD_PATH", DEFAULT_FROZEN_RECORD_PATH))
 
 
 def require_env(name: str) -> str:

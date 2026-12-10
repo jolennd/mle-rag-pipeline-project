@@ -7,7 +7,16 @@ from pathlib import Path
 import click
 from dotenv import find_dotenv, load_dotenv
 
-from northstar_rag import calibration, config, generation, index, ingestion, pipeline
+from northstar_rag import (
+    calibration,
+    config,
+    evaluation,
+    frozen,
+    generation,
+    index,
+    ingestion,
+    pipeline,
+)
 
 FORMATS = ("text", "json")
 YES_NO = {True: "yes", False: "no", None: "n/a"}
@@ -295,3 +304,160 @@ def ask_command(ctx: click.Context, question: str, output_format: str) -> None:
         f"Safety events: {len(answer.safety_events)}",
     ]
     _emit(data, output_format, lines)
+
+
+DEFAULT_FINAL_CASES = "data/evaluation/questions.json"
+
+
+def _check_frozen_hash(settings_path: Path, record_path: Path) -> dict:
+    """Load the frozen settings and refuse when they differ from the stored calibration record."""
+    settings = frozen.load_frozen_settings(settings_path)
+    if not record_path.is_file():
+        raise click.ClickException(f"Calibration record not found: {record_path}")
+    try:
+        record = json.loads(record_path.read_text(encoding="utf-8"))
+        stored = record["settings_hash"]
+    except (json.JSONDecodeError, KeyError, TypeError) as error:
+        raise click.ClickException(
+            f"{record_path} holds no settings_hash: {error}"
+        ) from error
+    current = frozen.settings_hash(settings)
+    if stored != current:
+        raise click.ClickException(
+            f"The settings hash of {settings_path} ({current[:12]}) differs from the one in "
+            f"{record_path} ({str(stored)[:12]}). Refusing to evaluate with settings that were not "
+            "calibrated."
+        )
+    return settings
+
+
+@main.command("evaluate")
+@click.option(
+    "--cases",
+    "cases",
+    type=str,
+    default=DEFAULT_FINAL_CASES,
+    show_default=True,
+    help="Case file (the final question set by default).",
+)
+@click.option(
+    "--output",
+    "output",
+    type=str,
+    required=True,
+    help="Json results file. A markdown table is written next to it. Never overwritten.",
+)
+@format_option
+@click.pass_context
+def evaluate_command(
+    ctx: click.Context, cases: str, output: str, output_format: str
+) -> None:
+    """Evaluate both chunk modes at the frozen settings. Refuses a changed hash or an existing output."""
+    json_path = Path(output)
+    markdown_path = json_path.with_suffix(".md")
+    kb_dir = Path(
+        config.env_or_default("KNOWLEDGE_BASE_DIR", config.DEFAULT_KNOWLEDGE_BASE_DIR)
+    )
+    manifest = Path(
+        config.env_or_default(
+            "SOURCE_MANIFEST_PATH", config.DEFAULT_SOURCE_MANIFEST_PATH
+        )
+    )
+    collection = config.env_or_default(
+        "INDEX_COLLECTION", config.DEFAULT_INDEX_COLLECTION
+    )
+    settings_path = config.frozen_settings_path_from_env() or Path(
+        config.DEFAULT_FROZEN_SETTINGS_PATH
+    )
+    try:
+        from northstar_rag import (
+            embedding,
+        )  # lazy: importing it loads sentence-transformers
+
+        settings = _check_frozen_hash(
+            settings_path, config.frozen_record_path_from_env()
+        )
+        for target in (json_path, markdown_path):
+            if target.exists():
+                raise click.ClickException(
+                    f"{target} already exists. The final run happens once, so it is not overwritten."
+                )
+        loaded = calibration.load_cases(Path(cases), allow_final_questions=True)
+        ingestion.verify_sources(kb_dir, manifest)
+        documents = ingestion.load_documents(kb_dir)
+        top_k = config.top_k_from_env()
+        generator = generation.generator_from_env()
+        generator_kind = (
+            "extractive"
+            if isinstance(generator, generation.ExtractiveGenerator)
+            else "live"
+        )
+        model_name, revision = embedding.resolve_model_and_revision()
+        embedder = ctx.obj.get("embedder_factory", embedding.load_embedder)()
+        modes = {}
+        for mode in settings["chunk_modes"]:
+            mode_settings = pipeline.PipelineSettings(
+                mode,
+                top_k,
+                float(settings["min_score"][mode]),
+                float(settings["min_term_coverage"]),
+            )
+            with pipeline.Pipeline.build(
+                mode_settings,
+                embedder,
+                kb_dir=kb_dir,
+                manifest_path=manifest,
+                collection_name=f"{collection}_evaluate_{mode}",
+                embedding_model=model_name,
+                embedding_revision=revision,
+                generator=generator,
+            ) as built:
+                modes[mode] = evaluation.evaluate_mode(
+                    loaded, built.ask, documents, generator_kind=generator_kind
+                )
+    except (
+        ValueError,
+        OSError,
+        ingestion.SourceMismatchError,
+        generation.GenerationError,
+    ) as error:
+        raise click.ClickException(str(error)) from error
+
+    result = {
+        "settings_hash": frozen.settings_hash(settings),
+        "top_k": top_k,
+        "generator": generator_kind,
+        "settings": {
+            mode: {
+                "min_score": float(settings["min_score"][mode]),
+                "min_coverage": float(settings["min_term_coverage"]),
+            }
+            for mode in settings["chunk_modes"]
+        },
+        "notes": evaluation.METRIC_NOTES,
+        "modes": modes,
+    }
+    try:
+        json_path.parent.mkdir(parents=True, exist_ok=True)
+        with json_path.open("x", encoding="utf-8") as handle:
+            handle.write(json.dumps(result, indent=2) + "\n")
+        with markdown_path.open("x", encoding="utf-8") as handle:
+            handle.write(evaluation.render_markdown(result))
+    except OSError as error:
+        raise click.ClickException(str(error)) from error
+
+    lines = [f"Results: {json_path}", f"Table: {markdown_path}"]
+    for mode, report in modes.items():
+        agg = report["aggregates"]
+        lines += [
+            "",
+            f"Mode: {mode}",
+            f"  Cases: {agg['cases']} ({agg['supported']} supported, {agg['unsupported']} unsupported)",
+            f"  Decision accuracy: {_fmt(agg['decision_accuracy'])}",
+            f"  Wrong answers: {agg['wrong_answers']}, wrong abstentions: {agg['wrong_abstentions']}",
+            f"  Recall@k: {_fmt(agg['recall_at_k'])}, MRR: {_fmt(agg['mrr'])}",
+            f"  Citation validity: {_fmt(agg['citation_validity_rate'])}",
+            f"  Faithfulness (rule proxy): {_fmt(agg['faithfulness_rate'])}",
+            f"  Relevance (rule proxy): {_fmt(agg['relevance_rate'])}",
+        ]
+    _emit(result, output_format, lines)
