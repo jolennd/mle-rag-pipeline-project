@@ -3,7 +3,7 @@ name = "mle-rag-pipeline-project"
 version = "0.1.0"
 requires-python = ">=3.13.17"
 dependencies = [
-    "langchain-google-genai>=4.5.2",
+    "langchain-google-genai>=4.5.3",
     "click>=8.5.1",
     "langchain-groq>=1.2.1",
     "langchain-mistralai>=1.1.6",
