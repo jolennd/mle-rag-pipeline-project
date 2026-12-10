@@ -1,153 +1,93 @@
-# RAG Pipeline Project
+# Northstar RAG assistant
 
-Use this repository as a **template** for your RAG pipeline project. You will build an assistant for the fictional Northstar learning platform support team: search the supplied operational knowledge base, produce cited answers only when evidence supports them, and document where retrieval or generation still fails. Create pull requests in your own copy even if you are working alone, and use them to track your progress.
+A local-first retrieval-augmented assistant for the fictional Northstar support team. It answers from a 10-file knowledge base with `[document-id]` citations, abstains when the evidence is missing or does not apply, and treats retrieved text as untrusted data. The deliverables are this application and the [evaluation report](reports/evaluation_report.md). The assignment is in [project-description.md](project-description.md).
 
-This assignment follows the earlier lessons on retrieval-augmented generation (RAG), vector similarity search, and retrieval evaluation. Unlike the lesson repository, this project asks you to make and justify system decisions in a complete application.
+Status: a prototype. The final run never gave a wrong answer, but it refused 8 of 13 supported questions, so it is not ready for live support colleagues (see the report).
 
-## Learning Objectives
+## How it works
 
-By the end of this repository, you should be able to:
-
-- Build an end-to-end RAG system that retrieves relevant context and generates accurate, cited answers.
-- Evaluate retrieval with `recall@k` and generation quality with answer relevance and faithfulness checks.
-- Produce an evaluation report documenting retrieval failures, threshold decisions, and evidence-based improvement recommendations.
-
-## Learning Path
-
-```mermaid
-flowchart TD
-    A["Knowledge<br>base"] --> B["Chunk and<br>preserve metadata"]
-    B --> C["Embed and<br>index"]
-    D["Support question"] --> E["Retrieve<br>evidence"]
-    C --> E
-    E --> F{"Accepted safe<br>evidence?"}
-    F -->|Yes| G["Generate<br>cited answer"]
-    F -->|No| J["Abstain"]
-    G --> H["Validate citations<br>and safety"]
-    H --> I["Evaluation<br>report"]
-    J --> I
-```
-
-| File / Folder | Description |
-|---|---|
-| [**Project Description**](project-description.md) | The assignment tasks, suggested workflow, repository layout, and acceptance checklist. |
-
-### Additional Folders and Files
-
-| File / Folder | Description |
-|---|---|
-| [**data/knowledge_base/**](data/knowledge_base/) | Source documents that your pipeline must index. |
-| [**data/evaluation/**](data/evaluation/) | Separate calibration and final evaluation questions. |
-| [**solution/**](solution/README.md) | A separate, runnable reference implementation. |
-| [**.env.example**](.env.example) | Default configuration and optional provider API key placeholders. |
-| [**pyproject.toml**](pyproject.toml) | Project configuration and dependencies. |
-| [**uv.lock**](uv.lock) | Dependency lock file. |
+1. Ingestion loads the Markdown files, checks them against a committed hash manifest and splits them into chunks (one per document by default, or one per paragraph). Each chunk keeps `document_id`, title and chunk position.
+2. Each chunk is embedded with `sentence-transformers/all-MiniLM-L6-v2` at a pinned revision and stored in a local Qdrant collection (in memory, rebuilt by one command).
+3. A question retrieves the top 3 chunks. Layer 3 drops paragraphs that look like embedded instructions. Layer 1 keeps only chunks at or above a score threshold. Layer 2 checks that the question's distinctive words appear in the kept chunks. Otherwise the assistant abstains.
+4. A deterministic extractive generator (no key) answers with the best sentences of the evidence, each followed by its `[document-id]`.
+5. Every citation must be in the retrieved evidence, otherwise the answer is rejected.
 
 ## Setup
 
-Use [uv](https://docs.astral.sh/uv/getting-started/installation/) 0.13.5 or newer
-and Python 3.13.17 or a newer 3.13 patch release, as defined in
-[`.python-version`](.python-version).
-
-> [!NOTE]
-> Throughout these steps, text in angle brackets like `<repo-name>` is a **placeholder**. Replace it, including the `< >` brackets, with your own value. For example, `cd <repo-name>` becomes `cd mle-rag-pipeline-project`.
-
-### 1. Create the Repository from the Template
-
-Click **Use this template** on GitHub.
-
-When creating the repository:
-
-- Set yourself as the **Owner**
-- Choose a repository name
-- Disable **Include all branches**
-- Click **Create repository**
-
-> [!IMPORTANT]
-> If you are working in pairs or groups, only **one person** should complete this step.
-
----
-
-### 2. Add Collaborators (Pairs/Groups Only)
-
-If working with teammates:
-
-1. Open the repository on GitHub
-2. Go to **Settings → Collaborators**
-3. Add your teammates as collaborators
-4. Share the repository link with your team
-
-Teammates should accept the invitation before continuing.
-
----
-
-### 3. Clone the Repository
-
-Copy the SSH URL from the **Code** button on GitHub, then run:
+Use [uv](https://docs.astral.sh/uv/getting-started/installation/) and the Python version in [`.python-version`](.python-version) (3.13.17 or a newer 3.13 patch release).
 
 ```bash
-git clone <copied-ssh-url>
-```
-
-The copied SSH URL will look like `git@github.com:<your-username>/<repo-name>.git`.
-
----
-
-### 4. Move into the Project Folder and Install Dependencies
-
-The command below installs all dependencies and creates a virtual environment in `.venv/`.
-
-```bash
-cd <repo-name>
 uv sync
-```
-
-The project and `solution/` share this environment. Do not create another environment inside `solution/`.
-
----
-
-### 5. Create the Environment File
-
-Copy the template once:
-
-```bash
 cp .env.example .env
 ```
 
-Leave provider API keys empty to use the deterministic extractive baseline. For live generation, Groq is primary and Mistral is the alternative; select `LLM_PROVIDER` and set its matching key in `.env`. The optional OpenRouter adapter defaults to `google/gemma-4-26b-a4b-it:free`, with `openrouter/free` as a server-side backup configured by `OPENROUTER_FALLBACK_MODEL`. The backup may use different compatible models. Free accounts currently share [50 requests/day across free models](https://openrouter.ai/pricing). For optional direct [Gemma access](https://ai.google.dev/gemma/docs/core/gemma_on_gemini_api) through Google AI Studio, independent of OpenRouter, set `LLM_PROVIDER=google`, `GOOGLE_API_KEY` and `GOOGLE_MODEL=gemma-4-26b-a4b-it`. Google free [rate limits](https://ai.google.dev/gemini-api/docs/rate-limits) vary by project and model; use only non-sensitive exercise data on the free tier. Other models may incur usage costs. Set `LLM_PROVIDER=openai`, `OPENAI_API_KEY` and `OPENAI_MODEL=gpt-6-luna` for direct [OpenAI access](https://developers.openai.com/api/docs/models/gpt-6-luna). API usage is paid. `OPENAI_REASONING_EFFORT` defaults to `low`; the generator omits `temperature` unless effort is set to `none`, which not every OpenAI model supports.
+The first run downloads the embedding model, about 90 MB, from the Hugging Face hub. Later runs use the local cache. The model revision is pinned and `trust_remote_code` is never enabled.
 
-> [!CAUTION]
-> Never commit `.env`. It is git-ignored because environment files often hold secrets. Only `.env.example`, with placeholder or default values, belongs in the repository.
+`.env` is git-ignored. Never commit it. `.env.example` lists every setting, and its abstention values are the frozen values (document 0.631, paragraph 0.686, term coverage 0.50). The default chunk mode is `document`.
 
----
+Live generation is optional and not evaluated. Provider keys stay empty by default, and the deterministic no-key path always works. `GENERATOR=live` has no client wired into the command line yet. Free-tier providers must only get non-sensitive exercise data.
 
-### 6. Open the Repository in VS Code
-
-> [!NOTE]
-> Make sure you open VS Code from the project root so it automatically detects the environment created by `uv sync`.
-
-Launch VS Code in the project root folder:
+## Commands
 
 ```bash
-code .
+uv run northstar-rag rebuild                 # rebuild the index from the sources
+uv run northstar-rag summary                 # chunk counts and one sample chunk with its metadata
+uv run northstar-rag ask "Does Finance review a complete duplicate payment request?"
+uv run northstar-rag calibrate               # score the calibration cases in both modes (no threshold chosen)
+uv run northstar-rag evaluate --cases PATH --output PATH
+make validate-gates                          # ruff and the fast tests (no model, no network)
+make test                                    # all tests
 ```
 
-If you create a notebook to explore the data, select the Python environment created by `uv sync` as the kernel.
+Every command accepts `--format json`. To use the frozen settings file instead of the threshold variables, set `FROZEN_SETTINGS_PATH=config/frozen_settings.json`. `CALIBRATION_PATH` selects the case file for `calibrate`.
 
-## Reference Solution
+`evaluate` is the single final run. It refuses to run when `config/frozen_settings.json` no longer matches the hash in `reports/frozen-calibration.json`, and it refuses to overwrite an existing output file. The final run is already saved in `reports/final-run.json` and `reports/final-run.md`, so a new run needs a new output path and is not part of the results.
 
-This repository includes a complete local reference implementation in [solution/](solution/).
-Use it to compare implementation choices and expected outputs. It is one way to solve the project, not the required structure for yours.
+## Results
 
-See [solution/README.md](solution/README.md) for how to run it and how its files fit together.
+Final run of the 16 final questions (13 supported, 3 unsupported) at the frozen settings, top_k 3, extractive generator. Source: `reports/final-run.json`.
 
-The reference uses Sentence Transformers and Qdrant local mode. The first semantic run downloads MiniLM; later runs can reuse its Hugging Face cache. The model revision is pinned and runs on CPU. Qdrant local mode needs neither Docker nor an account.
+| metric | document mode (primary) | paragraph mode |
+|---|---|---|
+| Decision accuracy | 0.5000 | 0.4375 |
+| Wrong answers | 0 | 0 |
+| Wrong abstentions | 8 | 9 |
+| recall@3 | 1.0000 | 1.0000 |
+| MRR | 0.9231 | 0.9615 |
+| Citation validity | 1.0000 | 1.0000 |
+| Faithfulness (rule proxy) | 1.0000 over 5 answers | 1.0000 over 4 answers |
+| Relevance (rule proxy) | 1.0000 over 5 answers | 1.0000 over 4 answers |
 
-## References & Further Reading
+Faithfulness and relevance are rule proxies, and faithfulness is close to true by construction for the extractive generator. The per-question tables, the failure analysis and the threshold evidence are in [reports/evaluation_report.md](reports/evaluation_report.md).
 
-- [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401) - Lewis et al., 2020
-- [Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks](https://arxiv.org/abs/1908.10084) - Reimers and Gurevych, 2019
+## The four submission questions
+
+Full answers are in [section 7 of the evaluation report](reports/evaluation_report.md#7-the-four-submission-questions).
+
+1. **Which retrieval failures matter most?** A faithful answer from the wrong document matters most, because the colleague sees a valid citation and trusts it. Next come accepted near misses, then refused supported questions (the main failure of the final run), then followed injections.
+2. **How was the no-answer threshold selected?** By a rule written before the numbers: a score window that keeps every unsupported question out and every answer chunk in. On the 16 calibration and probe cases the window is empty in both modes, so I chose the abstain-first point just above the highest unsupported score (0.631 and 0.686). It was not tuned to separate the classes.
+3. **What suggests an answer is faithful?** The citation check rejects ids outside the evidence, and the extractive answers are literal sentences of the cited document. This is weak evidence, because faithfulness is close to true by construction and a valid citation does not prove the sentence answers the question.
+4. **What would change before live use?** An applicability check that is not a similarity score, a larger labelled set with near misses and a held-out part, a human reviewer with redacted logs and monitoring, a broader injection detector, a persistent index and a separate evaluation of any live provider.
+
+## Documentation
+
+- [Evaluation report](reports/evaluation_report.md)
+- [Project brief](docs/00-project-brief.md), [traceability table](docs/01-traceability.md), [data sources](docs/02-data-sources.md), [design](docs/03-design.md)
+- [Test catalogue](docs/04-test-catalogue.md)
+- Decisions: [ADR 1 scope](docs/adr/0001-project-scope.md), [ADR 2 index](docs/adr/0002-index-backend-qdrant-local.md), [ADR 3 embedding model](docs/adr/0003-embedding-model-minilm-pinned.md), [ADR 4 chunking](docs/adr/0004-chunking-modes.md), [ADR 5 abstention](docs/adr/0005-abstention-layered-rule.md), [ADR 6 generation](docs/adr/0006-generation-extractive-with-citation-check.md)
+
+## Known limitations
+
+- The score threshold cannot tell topic from applicability, so the system refuses most supported final questions.
+- The sets are small (6 calibration, 10 probe, 16 final cases) and the final run happened once.
+- Faithfulness and relevance are rule proxies.
+- The injection detector is lexical and can miss reworded attacks.
+- No live provider was tested.
+- The index lives in memory by default.
+
+## References
+
+- [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401), Lewis et al., 2020
+- [Sentence-BERT](https://arxiv.org/abs/1908.10084), Reimers and Gurevych, 2019
 - [OWASP LLM Prompt Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html)
-- [Sentence Transformers Semantic Search](https://www.sbert.net/examples/sentence_transformer/applications/semantic-search/README.html)
-- [Qdrant Local Quickstart](https://qdrant.tech/documentation/quickstart/)
-- [Ragas metrics](https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/) and [TruLens RAG triad](https://www.trulens.org/getting_started/core_concepts/rag_triad/) for extending evaluation beyond the supplied baseline.
+- [Qdrant local quickstart](https://qdrant.tech/documentation/quickstart/)
