@@ -31,9 +31,7 @@ dev = [
 testpaths = ["tests"]
 pythonpath = ["src"]
 markers = [
-  "integration: needs more than one component",
   "model: runs the real embedding model (slow, needs the local cache)",
-  "cli: runs the command-line interface in-process",
 ]
 
 [tool.uv]

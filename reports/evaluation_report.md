@@ -228,6 +228,7 @@ To be clear about what this is: the threshold was not tuned to separate the clas
 - No live provider was tested. `GENERATOR=live` has no client wired into the command line yet.
 - The labels of the probe set were drafted by me and reviewed by the project owner. The final labels are the course template's labels.
 - The cause of each failure in section 5 is my reading, not a tested explanation.
+- The `langchain-*` packages, `pydantic` and `ipykernel` stay in `pyproject.toml` and `uv.lock`. No file in `src/` imports them. They support the optional live providers, which are not wired, and removing them is deferred because it needs a lockfile update.
 - The offline switch in `evaluate` was added after the final run. It only affects how the model is loaded, and the saved results were produced before it and are unchanged.
 
 ## 9. Recommendation

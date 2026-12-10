@@ -85,6 +85,7 @@ Full answers are in [section 7 of the evaluation report](reports/evaluation_repo
 - The injection detector is lexical and can miss reworded attacks.
 - No live provider was tested.
 - The index lives in memory by default.
+- The `langchain-*` packages, `pydantic` and `ipykernel` stay in `pyproject.toml` and `uv.lock`. No file in `src/` imports them. They support the optional live providers, which are not wired, and removing them is deferred because it needs a lockfile update.
 
 ## References
 

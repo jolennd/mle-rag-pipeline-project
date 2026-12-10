@@ -45,4 +45,4 @@ The set exists at `data/evaluation/probe.json`: 10 labelled questions (5 support
 
 ## Open items for the human
 - Confirm the deadline (none found in the calendar or the day note).
-- Approve the cleanup follow-up in ADR 0001 (separately).
+- Done 2026-12-10: the cleanup follow-up in ADR 0001. The audit found every listed leftover already absent. Two stale comments, two unused markers and two ignore lines were removed.

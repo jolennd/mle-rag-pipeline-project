@@ -1,5 +1,5 @@
 # Opens a pull request when a pinned dependency or GitHub Action has a new release.
-# CI runs on the pull request. Merge only after make upgrade-check passes locally.
+# CI runs on the pull request. Merge only after make validate-gates passes locally.
 version: 2
 updates:
   - package-ecosystem: "uv"

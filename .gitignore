@@ -38,8 +38,6 @@ data/raw/
 *.pt
 /models/
 data/predictions/
-*.duckdb
-*.duckdb.wal
 
 # Private working notes, never committed
 private/

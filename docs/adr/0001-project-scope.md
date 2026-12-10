@@ -34,3 +34,5 @@ The existing CI workflow stays as it is. Removing the database and transform lef
 - Review the Makefile: the `reference-record` and `upgrade-check` targets and the includes of `make/db.mk`, `make/transform.mk`, `make/orchestrate.mk` and `make/registry.mk`.
 
 Consequences: Less to build and test. If the assistant later needs a service, a schedule or a database, a new ADR reopens that part of the scope. The cleanup stays an open row (R45) in the traceability table until approved.
+
+Note 2026-12-10: the cleanup audit found every file, fixture, marker, Makefile target and include on the list already absent from this repository. The edits made were two stale comments, two unused marker declarations and two ignore lines.
