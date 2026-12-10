@@ -10,7 +10,7 @@ Metadata per chunk: `document_id`, `title`, `chunk_index`, `source_hash`.
 Both modes are compared on `calibration.json` only (recall@k, MRR and the failures), and the result is written below once measured. The probe set, if approved, is a second calibration set.
 If a condition is missed in paragraph mode, test exactly one fix: give the generator the full source document whenever one of its chunks is accepted.
 
-Result of the comparison: pending (filled in after the calibration runs).
+Result of the comparison: see the comparison table further down in this file (amendment of 2026-12-09), which is built from the calibration runs listed there.
 
 Consequences: The split separates a rule from its limits, which is a risk to measure and not an assumption. Paragraph chunks give a meaningful chunk-count summary and precise citations. The cost is a possible missed condition. Whole-document chunks avoid that but dilute the vector and make chunk position trivial.
 

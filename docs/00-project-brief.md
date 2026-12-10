@@ -41,9 +41,8 @@ First check that fails when the output is wrong: the source hash manifest test (
 4. Abstention: layered rule, score-only kept as the baseline row (ADR 0005).
 
 ## Optional probe set
-The set exists at `data/evaluation/probe.json`: 10 labelled questions (5 supported, 5 unsupported) in the same file format as `calibration.json`. It was drafted from the knowledge base only and never from `questions.json`. The human reviews and owns the labels. It serves as a second calibration set (ADR 0005, note 2026-12-10). It is optional, and the main calibration still uses `calibration.json`.
+The set exists at `data/evaluation/probe.json`: 10 labelled questions (5 supported, 5 unsupported) in the same file format as `calibration.json`. It was drafted from the knowledge base only and never from `questions.json`. The project owner reviewed the labels and approved the questions on 2026-12-10, and owns the labels. It serves as a second calibration set (ADR 0005, note 2026-12-10). It is optional, and the main calibration still uses `calibration.json`.
 
 ## Open items for the human
 - Confirm the deadline (none found in the calendar or the day note).
-- Approve the probe set questions when drafted.
 - Approve the cleanup follow-up in ADR 0001 (separately).

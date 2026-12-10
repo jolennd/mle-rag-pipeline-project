@@ -50,6 +50,7 @@ question file is never named or read.
 """
 
 import json
+import os
 import re
 
 import pytest
@@ -623,3 +624,153 @@ def test_evaluate_reports_a_bad_case_file_cleanly(evaluate_run):
     assert "cases.json" in result.stderr
     assert not re.search(r"Traceback", result.stderr)
     assert not (evaluate_run.root / "results.json").exists()
+
+
+# R13: offline mode while the embedder loads
+
+
+OFFLINE_FLAGS = ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE")
+
+
+def _with_recording_loader(project_dir, bow_embedder, monkeypatch, *, fail=None):
+    """Same setup as evaluate_run, but the embedder factory records the offline flags."""
+    for name in OFFLINE_FLAGS:
+        monkeypatch.delenv(name, raising=False)
+    (project_dir / "config").mkdir()
+    (project_dir / "reports").mkdir()
+    (project_dir / "config" / "frozen_settings.json").write_text(
+        json.dumps(FROZEN), encoding="utf-8"
+    )
+    (project_dir / "reports" / "frozen-calibration.json").write_text(
+        json.dumps({"settings_hash": frozen.settings_hash(FROZEN)}), encoding="utf-8"
+    )
+    (project_dir / "cases.json").write_text(json.dumps(CASES_JSON), encoding="utf-8")
+    seen = []
+
+    def _factory():
+        seen.append({name: os.environ.get(name) for name in OFFLINE_FLAGS})
+        if fail is not None:
+            raise fail
+        return bow_embedder
+
+    def _run(*args):
+        return CliRunner().invoke(
+            cli.main, list(args), obj={"embedder_factory": _factory}
+        )
+
+    return _run, seen
+
+
+def test_evaluation_forces_offline_mode(project_dir, bow_embedder, monkeypatch):
+    """Offline mode is active while the embedder loads, so a missing cache cannot download."""
+    run, seen = _with_recording_loader(project_dir, bow_embedder, monkeypatch)
+    result = run("evaluate", "--cases", "cases.json", "--output", "results.json")
+    assert result.exit_code == 0, result.stderr
+    assert seen == [{"HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"}]
+
+
+def test_evaluate_missing_model_cache_is_a_loud_error_naming_the_model(
+    project_dir, bow_embedder, monkeypatch
+):
+    run, seen = _with_recording_loader(
+        project_dir,
+        bow_embedder,
+        monkeypatch,
+        fail=OSError("offline mode is enabled, the file is not in the cache"),
+    )
+    result = run("evaluate", "--cases", "cases.json", "--output", "results.json")
+    assert result.exit_code == 1
+    assert result.stdout == ""
+    assert "sentence-transformers/all-MiniLM-L6-v2" in result.stderr
+    assert "1110a243fdf4706b3f48f1d95db1a4f5529b4d41" in result.stderr
+    assert "uv run northstar-rag rebuild" in result.stderr
+    assert "cache" in result.stderr.lower()
+    assert "Traceback" not in result.stderr
+    assert not (project_dir / "results.json").exists()
+    assert len(seen) == 1
+
+
+@pytest.mark.parametrize("previous", [None, "0"])
+@pytest.mark.parametrize("failing", [False, True])
+def test_evaluate_restores_the_environment(
+    project_dir, bow_embedder, monkeypatch, previous, failing
+):
+    run, _ = _with_recording_loader(
+        project_dir,
+        bow_embedder,
+        monkeypatch,
+        fail=OSError("not cached") if failing else None,
+    )
+    if previous is not None:
+        for name in OFFLINE_FLAGS:
+            monkeypatch.setenv(name, previous)
+    run("evaluate", "--cases", "cases.json", "--output", "results.json")
+    assert {name: os.environ.get(name) for name in OFFLINE_FLAGS} == dict.fromkeys(
+        OFFLINE_FLAGS, previous
+    )
+
+
+def test_ask_does_not_set_offline_mode(project_dir, bow_embedder, monkeypatch):
+    run, seen = _with_recording_loader(project_dir, bow_embedder, monkeypatch)
+    for name, value in (
+        ("MIN_SCORE_DOCUMENT", "0.2"),
+        ("MIN_SCORE_PARAGRAPH", "0.2"),
+        ("MIN_TERM_COVERAGE", "0.6"),
+    ):
+        monkeypatch.setenv(name, value)
+    for command in (["ask", CASES_JSON[0]["question"]], ["rebuild"], ["summary"]):
+        result = run(*command)
+        assert result.exit_code == 0, result.stderr
+    assert seen
+    assert all(flags == dict.fromkeys(OFFLINE_FLAGS) for flags in seen)
+
+
+# R34: evaluate and ask give the same result
+
+
+@pytest.mark.parametrize("mode", ["document", "paragraph"])
+def test_evaluate_and_ask_give_the_same_answer(
+    project_dir, bow_embedder, monkeypatch, mode
+):
+    """The same question through `ask` and through `evaluate` gives the same result."""
+    questions = [
+        "Does Finance review a complete duplicate payment request?",
+        "Is there a student discount for universities?",
+        "Can I get a review of my duplicate payment for an annual subscription plan?",
+    ]
+    cases = [
+        {
+            "id": f"c{n}",
+            "question": question,
+            "expected_sources": [],
+            "required_terms": [],
+            "should_abstain": False,
+        }
+        for n, question in enumerate(questions, start=1)
+    ]
+    run, _ = _with_recording_loader(project_dir, bow_embedder, monkeypatch)
+    (project_dir / "same.json").write_text(json.dumps(cases), encoding="utf-8")
+    evaluated = run(
+        "evaluate",
+        "--cases",
+        "same.json",
+        "--output",
+        "same-out.json",
+        "--format",
+        "json",
+    )
+    rows = json.loads(evaluated.stdout)["modes"][mode]["cases"]
+    assert [row["question"] for row in rows] == questions
+
+    monkeypatch.setenv("CHUNK_MODE", mode)
+    monkeypatch.setenv("FROZEN_SETTINGS_PATH", "config/frozen_settings.json")
+    decisions = set()
+    for question, row in zip(questions, rows, strict=True):
+        asked = json.loads(run("ask", question, "--format", "json").stdout)
+        assert row["decision"] == ("abstained" if asked["abstained"] else "answered")
+        assert row["reason"] == asked["reason"]
+        assert row["top_score"] == asked["top_score"]
+        assert row["citations"] == asked["citations"]
+        assert row["answer"] == asked["answer"]
+        decisions.add((row["decision"], row["reason"]))
+    assert len(decisions) >= 2

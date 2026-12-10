@@ -309,6 +309,22 @@ def ask_command(ctx: click.Context, question: str, output_format: str) -> None:
 DEFAULT_FINAL_CASES = "data/evaluation/questions.json"
 
 
+def _load_embedder_offline(
+    ctx: click.Context, embedding, model_name: str, revision: str
+):
+    """Load the embedder in offline mode. A missing cache is a clear error, never a download."""
+    factory = ctx.obj.get("embedder_factory")
+    try:
+        with embedding.offline_mode():
+            return factory() if factory else embedding.load_embedder(offline=True)
+    except Exception as error:  # noqa: BLE001 - any load failure means the cache is unusable
+        raise click.ClickException(
+            f"The embedding model {model_name} (revision {revision}) could not be loaded from "
+            "the local cache, and evaluate never downloads it. Run `uv run northstar-rag rebuild` "
+            f"once first to download it into the cache. ({type(error).__name__})"
+        ) from None
+
+
 def _check_frozen_hash(settings_path: Path, record_path: Path) -> dict:
     """Load the frozen settings and refuse when they differ from the stored calibration record."""
     settings = frozen.load_frozen_settings(settings_path)
@@ -393,7 +409,7 @@ def evaluate_command(
             else "live"
         )
         model_name, revision = embedding.resolve_model_and_revision()
-        embedder = ctx.obj.get("embedder_factory", embedding.load_embedder)()
+        embedder = _load_embedder_offline(ctx, embedding, model_name, revision)
         modes = {}
         for mode in settings["chunk_modes"]:
             mode_settings = pipeline.PipelineSettings(

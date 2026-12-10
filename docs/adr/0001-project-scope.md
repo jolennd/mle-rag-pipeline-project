@@ -1,5 +1,7 @@
 # ADR 1: Project scope
-Status: proposed
+Status: accepted
+
+Accepted 2026-12-10 by the project owner. The scope held through the project.
 
 Context: The project is a local RAG assistant for the Northstar support team. It indexes a small knowledge base, answers with citations, abstains when the evidence is missing or does not apply, and produces an evaluation report. The brief asks for no service, no schedule and no trained model, so the scope should say what is left out as clearly as what is built.
 

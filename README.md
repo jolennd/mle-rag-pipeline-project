@@ -41,7 +41,7 @@ make test                                    # all tests
 
 Every command accepts `--format json`. To use the frozen settings file instead of the threshold variables, set `FROZEN_SETTINGS_PATH=config/frozen_settings.json`. `CALIBRATION_PATH` selects the case file for `calibrate`.
 
-`evaluate` is the single final run. It refuses to run when `config/frozen_settings.json` no longer matches the hash in `reports/frozen-calibration.json`, and it refuses to overwrite an existing output file. The final run is already saved in `reports/final-run.json` and `reports/final-run.md`, so a new run needs a new output path and is not part of the results.
+`evaluate` is the single final run. It loads the embedding model in offline mode and never downloads it, so run `rebuild` or `ask` once before it to cache the model. A missing cache stops it with an error that says so. It refuses to run when `config/frozen_settings.json` no longer matches the hash in `reports/frozen-calibration.json`, and it refuses to overwrite an existing output file. The final run is already saved in `reports/final-run.json` and `reports/final-run.md`, so a new run needs a new output path and is not part of the results.
 
 ## Results
 
@@ -74,6 +74,7 @@ Full answers are in [section 7 of the evaluation report](reports/evaluation_repo
 - [Evaluation report](reports/evaluation_report.md)
 - [Project brief](docs/00-project-brief.md), [traceability table](docs/01-traceability.md), [data sources](docs/02-data-sources.md), [design](docs/03-design.md)
 - [Test catalogue](docs/04-test-catalogue.md)
+- [Release check](docs/05-release-check.md)
 - Decisions: [ADR 1 scope](docs/adr/0001-project-scope.md), [ADR 2 index](docs/adr/0002-index-backend-qdrant-local.md), [ADR 3 embedding model](docs/adr/0003-embedding-model-minilm-pinned.md), [ADR 4 chunking](docs/adr/0004-chunking-modes.md), [ADR 5 abstention](docs/adr/0005-abstention-layered-rule.md), [ADR 6 generation](docs/adr/0006-generation-extractive-with-citation-check.md)
 
 ## Known limitations
