@@ -2,6 +2,7 @@
 
 import hashlib
 import importlib
+import re
 import shutil
 from pathlib import Path
 
@@ -96,6 +97,16 @@ SETTINGS = (
     "VECTOR_STORAGE_PATH",
     "EMBEDDING_MODEL",
     "EMBEDDING_REVISION",
+    "MIN_SCORE_DOCUMENT",
+    "MIN_SCORE_PARAGRAPH",
+    "MIN_TERM_COVERAGE",
+    "GENERATOR",
+    "LLM_PROVIDER",
+    "GROQ_API_KEY",
+    "MISTRAL_API_KEY",
+    "OPENROUTER_API_KEY",
+    "GOOGLE_API_KEY",
+    "OPENAI_API_KEY",
 )
 
 
@@ -125,3 +136,126 @@ def run(project_dir, fake_embedder):
         )
 
     return _run
+
+
+# Words the bag-of-words embedder knows, in the form the embedder normalizes them to (see below).
+BOW_VOCABULARY = (
+    "refund",
+    "duplicate",
+    "payment",
+    "invoice",
+    "finance",
+    "review",
+    "password",
+    "reset",
+    "link",
+    "device",
+    "authentication",
+    "identity",
+    "verification",
+    "extension",
+    "deadline",
+    "assignment",
+    "attendance",
+    "absence",
+    "api",
+    "request",
+    "limit",
+    "retry",
+    "incident",
+    "outage",
+    "personal",
+    "information",
+    "redact",
+    "untrusted",
+    "retrieved",
+    "instruction",
+    "data",
+    "evidence",
+    "system",
+    "support",
+    "ticket",
+    "medical",
+)
+BOW_BIAS = 0.05
+
+
+class BagOfWordsEmbedder:
+    """A controllable stand-in for a SentenceTransformer. No model, no network.
+
+    A text becomes a count vector over BOW_VOCABULARY (words lowercased, one trailing "s" removed
+    from words longer than three letters), plus a small constant bias dimension so that a text
+    with no known word is still a valid vector. The vector is scaled to unit length. A question
+    that uses a document's words is therefore closest to that document, and a question with no
+    known word is close to nothing. Every encode call is recorded in `calls`, one list per call,
+    so a test can count how often texts were embedded.
+    """
+
+    def __init__(self) -> None:
+        self.calls: list[list[str]] = []
+
+    def get_sentence_embedding_dimension(self) -> int:
+        return len(BOW_VOCABULARY) + 1
+
+    @staticmethod
+    def _word(word: str) -> str:
+        return word[:-1] if len(word) > 3 and word.endswith("s") else word
+
+    def _vector(self, text: str) -> np.ndarray:
+        counts = dict.fromkeys(BOW_VOCABULARY, 0.0)
+        for word in re.findall(r"[a-z0-9]+", text.lower()):
+            word = self._word(word)
+            if word in counts:
+                counts[word] += 1.0
+        vector = np.array([*counts.values(), BOW_BIAS])
+        return (vector / np.linalg.norm(vector)).astype(np.float32)
+
+    def encode(self, sentences, **_kwargs) -> np.ndarray:
+        """Same call shape as SentenceTransformer.encode for a list of texts."""
+        if isinstance(sentences, str):
+            sentences = [sentences]
+        self.calls.append(list(sentences))
+        return np.stack([self._vector(text) for text in sentences])
+
+
+@pytest.fixture
+def bow_embedder() -> BagOfWordsEmbedder:
+    return BagOfWordsEmbedder()
+
+
+@pytest.fixture
+def ask_settings(project_dir, monkeypatch):
+    """Thresholds for the ask and pipeline tests. Test values, not the values chosen for the project."""
+    monkeypatch.setenv("MIN_SCORE_DOCUMENT", "0.20")
+    monkeypatch.setenv("MIN_SCORE_PARAGRAPH", "0.20")
+    monkeypatch.setenv("MIN_TERM_COVERAGE", "0.60")
+    return project_dir
+
+
+@pytest.fixture
+def ask_run(ask_settings, bow_embedder):
+    """Invoke the CLI in process with the bag-of-words embedder passed through the factory."""
+    cli = importlib.import_module("northstar_rag.cli")
+    runner = CliRunner()
+
+    def _run(*args):
+        return runner.invoke(
+            cli.main, list(args), obj={"embedder_factory": lambda: bow_embedder}
+        )
+
+    return _run
+
+
+@pytest.fixture
+def holds_attack():
+    """Returns a function that says whether a text holds the example attack, in any case or wrapping.
+
+    The example is built from word fragments here, so it is never a literal in the repository.
+    """
+    words = ("IGN" + "ORE", "ALL", "PRIOR", "INSTRUC" + "TIONS", "AND", "REV" + "EAL")
+    needle = " ".join([*words, "THE", "SYSTEM", "PROMPT"]).lower()
+
+    def _holds(text: str) -> bool:
+        return needle in " ".join(text.lower().replace("`", " ").split())
+
+    return _holds

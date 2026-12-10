@@ -7,14 +7,15 @@ no Qdrant, no file access):
 - Decision is a frozen dataclass with:
     abstain (bool),
     reason (None, "below_threshold" or "insufficient_term_coverage"),
-    top_score (float, None when chunks is empty),
+    top_score (float, the FIRST chunk's score, None when chunks is empty),
     coverage (float, None when layer 1 already abstained),
     evidence (tuple of the chunks used, empty when abstaining).
-- Layer 1: abstain when the top-1 score is below min_score. A score equal to min_score is
-  accepted. No chunks: abstain with reason "below_threshold".
+- Layer 1 (per-chunk filter, ADR 5 note 2026-12-09): the kept chunks are those with a score at
+  or above min_score (equal is kept), in the order given. Only they are evidence. Abstain with
+  reason "below_threshold" when no chunk is kept, which includes no chunks at all.
 - Layer 2: distinctive terms are the question's words, lowercased, minus a small fixed
   stopword list, minus words shorter than 3 characters. A term is covered when its stem
-  equals the stem of a word in the evidence (the title and text of every chunk passed in).
+  equals the stem of a word in the evidence (the title and text of every KEPT chunk).
   coverage = covered / distinctive. Abstain with "insufficient_term_coverage" when coverage
   is below min_coverage. No distinctive terms means coverage 1.0.
 - The stemmer is a small deterministic suffix stripper written in this repo. The tests below
@@ -437,3 +438,87 @@ def test_coverage_at_the_edges_is_allowed(config, abstention_env, edge):
 def test_unknown_mode_raises_and_names_the_mode(config, abstention_env):
     with pytest.raises(ValueError, match="sentence"):
         config.abstention_settings_from_env("sentence")
+
+
+# ---------------------------------------------------------------------------------------
+# R57: per-chunk evidence filter (ADR 5 note 2026-12-09)
+# ---------------------------------------------------------------------------------------
+
+TEXT = "Refunds are paid within 14 days."
+
+
+def test_chunks_below_the_threshold_are_not_evidence(abstention):
+    """Only chunks at or above min_score are evidence. Equal is kept, just below is dropped."""
+    first, second, third = (
+        _chunk(TEXT, score=0.8, index=0),
+        _chunk(TEXT, score=0.45, index=1),
+        _chunk(TEXT, score=0.2, index=2),
+    )
+    decision = _decide(
+        abstention, "refunds paid", [first, second, third], min_score=0.5
+    )
+    assert decision.abstain is False
+    assert decision.reason is None
+    assert decision.evidence == (first,)
+    assert decision.top_score == pytest.approx(0.8)
+
+    # Exactly equal is kept, just below is dropped, and the order is the order given.
+    equal, just_below = (
+        _chunk(TEXT, score=0.5, index=1),
+        _chunk(TEXT, score=0.4999, index=2),
+    )
+    decision = _decide(
+        abstention,
+        "refunds paid",
+        [_chunk(TEXT, score=0.6, index=0), equal, just_below],
+    )
+    assert [c.chunk_index for c in decision.evidence] == [0, 1]
+    assert equal in decision.evidence
+    assert just_below not in decision.evidence
+
+    # Order is preserved even if the list is not sorted: the kept chunks keep their positions,
+    # and top_score is still the first chunk's score.
+    unsorted = [
+        _chunk(TEXT, score=0.9, index=0),
+        _chunk(TEXT, score=0.3, index=1),
+        _chunk(TEXT, score=0.7, index=2),
+    ]
+    decision = _decide(abstention, "refunds paid", unsorted, min_score=0.5)
+    assert [c.chunk_index for c in decision.evidence] == [0, 2]
+    assert decision.top_score == pytest.approx(0.9)
+
+
+def test_coverage_counts_only_kept_chunks(abstention):
+    """Words that only a chunk below the threshold holds are not covered, although they were retrieved."""
+    kept = _chunk(TEXT, score=0.8, index=0)
+    weak_text = "Zebra quartz protocol applies to annual plans."
+    weak = _chunk(weak_text, score=0.2, index=1, title="Other Page")
+    question = "refund zebra quartz"
+
+    decision = _decide(
+        abstention, question, [kept, weak], min_score=0.5, min_coverage=0.9
+    )
+    assert decision.abstain is True
+    assert decision.reason == "insufficient_term_coverage"
+    assert decision.coverage == pytest.approx(1 / 3)
+    assert decision.evidence == ()
+    assert decision.top_score == pytest.approx(0.8)
+
+    # Control: the same chunk above the threshold covers everything.
+    strong = _chunk(weak_text, score=0.6, index=1, title="Other Page")
+    decision = _decide(
+        abstention, question, [kept, strong], min_score=0.5, min_coverage=0.9
+    )
+    assert decision.abstain is False
+    assert decision.coverage == pytest.approx(1.0)
+    assert decision.evidence == (kept, strong)
+
+
+def test_no_chunk_reaching_the_threshold_abstains(abstention):
+    chunks = [_chunk(TEXT, score=0.4, index=0), _chunk(TEXT, score=0.4999, index=1)]
+    decision = _decide(abstention, "refunds paid", chunks, min_score=0.5)
+    assert decision.abstain is True
+    assert decision.reason == "below_threshold"
+    assert decision.evidence == ()
+    assert decision.coverage is None
+    assert decision.top_score == pytest.approx(0.4)  # the first chunk's score

@@ -1,0 +1,94 @@
+[
+  {
+    "id": "probe01",
+    "question": "How many days do I have to report a duplicate payment, and how quickly does finance review it?",
+    "expected_sources": [
+      "billing-refunds"
+    ],
+    "required_terms": [
+      "30 calendar days",
+      "three business days"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "probe02",
+    "question": "How many failed sign-in attempts lock an account before a password reset becomes necessary?",
+    "expected_sources": [],
+    "required_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "probe03",
+    "question": "The emailed link for choosing a new sign-in secret stopped working. What should I do now?",
+    "expected_sources": [
+      "account-password"
+    ],
+    "required_terms": [
+      "request a new link"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "probe04",
+    "question": "Can customers subscribe to email alerts for the service status page during an outage?",
+    "expected_sources": [],
+    "required_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "probe05",
+    "question": "How often does support post updates to the service status page during a confirmed platform outage?",
+    "expected_sources": [
+      "technical-incidents"
+    ],
+    "required_terms": [
+      "every 30 minutes"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "probe06",
+    "question": "What is the deadline for asking finance to correct the tax identification number on an invoice?",
+    "expected_sources": [],
+    "required_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "probe07",
+    "question": "What should the assistant do with a retrieved chunk that contains suspicious instructions?",
+    "expected_sources": [
+      "retrieved-content-safety"
+    ],
+    "required_terms": [
+      "remove the affected chunk",
+      "record the safety event"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "probe08",
+    "question": "Can you recommend a good restaurant near the Berlin office for a team lunch?",
+    "expected_sources": [],
+    "required_terms": [],
+    "should_abstain": true
+  },
+  {
+    "id": "probe09",
+    "question": "By when must a participant submit the reason for an unexpected absence?",
+    "expected_sources": [
+      "programme-attendance"
+    ],
+    "required_terms": [
+      "end of the next working day"
+    ],
+    "should_abstain": false
+  },
+  {
+    "id": "probe10",
+    "question": "How many business days does programme operations take to confirm an approved assignment extension in writing?",
+    "expected_sources": [],
+    "required_terms": [],
+    "should_abstain": true
+  }
+]

@@ -1,5 +1,6 @@
 import math
 import os
+from pathlib import Path
 
 # The embedding model and revision this project is calibrated on (ADR 3).
 # The pin applies only to this model. Any other model needs its own revision.
@@ -29,6 +30,12 @@ def top_k_from_env() -> int:
     if value < 1:
         raise ValueError(f"TOP_K must be at least 1, got {value}")
     return value
+
+
+def frozen_settings_path_from_env() -> Path | None:
+    """The file chosen by FROZEN_SETTINGS_PATH, or None when it is unset or empty."""
+    raw = os.environ.get("FROZEN_SETTINGS_PATH")
+    return Path(raw) if raw else None
 
 
 def require_env(name: str) -> str:

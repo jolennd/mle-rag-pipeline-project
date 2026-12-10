@@ -40,3 +40,6 @@ data/raw/
 data/predictions/
 *.duckdb
 *.duckdb.wal
+
+# Private working notes, never committed
+private/

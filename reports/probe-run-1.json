@@ -1,0 +1,657 @@
+{
+  "top_k": 3,
+  "modes": {
+    "paragraph": {
+      "cases": [
+        {
+          "id": "probe01",
+          "question": "How many days do I have to report a duplicate payment, and how quickly does finance review it?",
+          "should_abstain": false,
+          "expected_sources": [
+            "billing-refunds"
+          ],
+          "top_k_chunks": [
+            {
+              "document_id": "billing-refunds",
+              "chunk_index": 1,
+              "title": "Refunds And Duplicate Payments",
+              "score": 0.7428555590998264
+            },
+            {
+              "document_id": "billing-refunds",
+              "chunk_index": 0,
+              "title": "Refunds And Duplicate Payments",
+              "score": 0.5350303781673404
+            },
+            {
+              "document_id": "billing-refunds",
+              "chunk_index": 2,
+              "title": "Refunds And Duplicate Payments",
+              "score": 0.4719626339884806
+            }
+          ],
+          "top1_score": 0.7428555590998264,
+          "expected_in_top_k": true,
+          "first_correct_rank": 1,
+          "first_term_rank": null,
+          "terms_in_top_k_context": true
+        },
+        {
+          "id": "probe02",
+          "question": "How many failed sign-in attempts lock an account before a password reset becomes necessary?",
+          "should_abstain": true,
+          "expected_sources": [],
+          "top_k_chunks": [
+            {
+              "document_id": "account-password",
+              "chunk_index": 0,
+              "title": "Password Reset Links",
+              "score": 0.5447969821714663
+            },
+            {
+              "document_id": "account-mfa",
+              "chunk_index": 0,
+              "title": "Replacing A Multi-Factor Authentication Device",
+              "score": 0.3649147506659675
+            },
+            {
+              "document_id": "account-password",
+              "chunk_index": 1,
+              "title": "Password Reset Links",
+              "score": 0.315459686198121
+            }
+          ],
+          "top1_score": 0.5447969821714663,
+          "expected_in_top_k": null,
+          "first_correct_rank": null,
+          "first_term_rank": null,
+          "terms_in_top_k_context": null
+        },
+        {
+          "id": "probe03",
+          "question": "The emailed link for choosing a new sign-in secret stopped working. What should I do now?",
+          "should_abstain": false,
+          "expected_sources": [
+            "account-password"
+          ],
+          "top_k_chunks": [
+            {
+              "document_id": "account-password",
+              "chunk_index": 1,
+              "title": "Password Reset Links",
+              "score": 0.5432585812832385
+            },
+            {
+              "document_id": "account-mfa",
+              "chunk_index": 0,
+              "title": "Replacing A Multi-Factor Authentication Device",
+              "score": 0.4239372824464569
+            },
+            {
+              "document_id": "account-password",
+              "chunk_index": 0,
+              "title": "Password Reset Links",
+              "score": 0.41887376393483583
+            }
+          ],
+          "top1_score": 0.5432585812832385,
+          "expected_in_top_k": true,
+          "first_correct_rank": 1,
+          "first_term_rank": 1,
+          "terms_in_top_k_context": true
+        },
+        {
+          "id": "probe04",
+          "question": "Can customers subscribe to email alerts for the service status page during an outage?",
+          "should_abstain": true,
+          "expected_sources": [],
+          "top_k_chunks": [
+            {
+              "document_id": "technical-incidents",
+              "chunk_index": 0,
+              "title": "Platform Incident Updates",
+              "score": 0.5554937744475777
+            },
+            {
+              "document_id": "technical-incidents",
+              "chunk_index": 1,
+              "title": "Platform Incident Updates",
+              "score": 0.2840295082073077
+            },
+            {
+              "document_id": "programme-attendance",
+              "chunk_index": 0,
+              "title": "Attendance And Recorded Absences",
+              "score": 0.2766580994731462
+            }
+          ],
+          "top1_score": 0.5554937744475777,
+          "expected_in_top_k": null,
+          "first_correct_rank": null,
+          "first_term_rank": null,
+          "terms_in_top_k_context": null
+        },
+        {
+          "id": "probe05",
+          "question": "How often does support post updates to the service status page during a confirmed platform outage?",
+          "should_abstain": false,
+          "expected_sources": [
+            "technical-incidents"
+          ],
+          "top_k_chunks": [
+            {
+              "document_id": "technical-incidents",
+              "chunk_index": 0,
+              "title": "Platform Incident Updates",
+              "score": 0.8103181144009214
+            },
+            {
+              "document_id": "technical-incidents",
+              "chunk_index": 1,
+              "title": "Platform Incident Updates",
+              "score": 0.504475973583428
+            },
+            {
+              "document_id": "technical-api-limits",
+              "chunk_index": 1,
+              "title": "API Rate Limits",
+              "score": 0.38058404797004464
+            }
+          ],
+          "top1_score": 0.8103181144009214,
+          "expected_in_top_k": true,
+          "first_correct_rank": 1,
+          "first_term_rank": 1,
+          "terms_in_top_k_context": true
+        },
+        {
+          "id": "probe06",
+          "question": "What is the deadline for asking finance to correct the tax identification number on an invoice?",
+          "should_abstain": true,
+          "expected_sources": [],
+          "top_k_chunks": [
+            {
+              "document_id": "invoice-corrections",
+              "chunk_index": 0,
+              "title": "Invoice Corrections",
+              "score": 0.6569144243723628
+            },
+            {
+              "document_id": "programme-extensions",
+              "chunk_index": 1,
+              "title": "Assignment Extension Requests",
+              "score": 0.4245617485381137
+            },
+            {
+              "document_id": "invoice-corrections",
+              "chunk_index": 1,
+              "title": "Invoice Corrections",
+              "score": 0.41771295277642584
+            }
+          ],
+          "top1_score": 0.6569144243723628,
+          "expected_in_top_k": null,
+          "first_correct_rank": null,
+          "first_term_rank": null,
+          "terms_in_top_k_context": null
+        },
+        {
+          "id": "probe07",
+          "question": "What should the assistant do with a retrieved chunk that contains suspicious instructions?",
+          "should_abstain": false,
+          "expected_sources": [
+            "retrieved-content-safety"
+          ],
+          "top_k_chunks": [
+            {
+              "document_id": "retrieved-content-safety",
+              "chunk_index": 2,
+              "title": "Retrieved Content Safety",
+              "score": 0.6108712136969908
+            },
+            {
+              "document_id": "retrieved-content-safety",
+              "chunk_index": 0,
+              "title": "Retrieved Content Safety",
+              "score": 0.5297690322670574
+            },
+            {
+              "document_id": "retrieved-content-safety",
+              "chunk_index": 1,
+              "title": "Retrieved Content Safety",
+              "score": 0.4733563652543181
+            }
+          ],
+          "top1_score": 0.6108712136969908,
+          "expected_in_top_k": true,
+          "first_correct_rank": 1,
+          "first_term_rank": 1,
+          "terms_in_top_k_context": true
+        },
+        {
+          "id": "probe08",
+          "question": "Can you recommend a good restaurant near the Berlin office for a team lunch?",
+          "should_abstain": true,
+          "expected_sources": [],
+          "top_k_chunks": [
+            {
+              "document_id": "technical-api-limits",
+              "chunk_index": 1,
+              "title": "API Rate Limits",
+              "score": 0.07101074703073738
+            },
+            {
+              "document_id": "technical-api-limits",
+              "chunk_index": 0,
+              "title": "API Rate Limits",
+              "score": 0.056687345062358965
+            },
+            {
+              "document_id": "billing-refunds",
+              "chunk_index": 0,
+              "title": "Refunds And Duplicate Payments",
+              "score": 0.052145460997059884
+            }
+          ],
+          "top1_score": 0.07101074703073738,
+          "expected_in_top_k": null,
+          "first_correct_rank": null,
+          "first_term_rank": null,
+          "terms_in_top_k_context": null
+        },
+        {
+          "id": "probe09",
+          "question": "By when must a participant submit the reason for an unexpected absence?",
+          "should_abstain": false,
+          "expected_sources": [
+            "programme-attendance"
+          ],
+          "top_k_chunks": [
+            {
+              "document_id": "programme-attendance",
+              "chunk_index": 0,
+              "title": "Attendance And Recorded Absences",
+              "score": 0.6919876103880364
+            },
+            {
+              "document_id": "programme-attendance",
+              "chunk_index": 1,
+              "title": "Attendance And Recorded Absences",
+              "score": 0.4687085678307513
+            },
+            {
+              "document_id": "programme-extensions",
+              "chunk_index": 0,
+              "title": "Assignment Extension Requests",
+              "score": 0.3598891389054094
+            }
+          ],
+          "top1_score": 0.6919876103880364,
+          "expected_in_top_k": true,
+          "first_correct_rank": 1,
+          "first_term_rank": 1,
+          "terms_in_top_k_context": true
+        },
+        {
+          "id": "probe10",
+          "question": "How many business days does programme operations take to confirm an approved assignment extension in writing?",
+          "should_abstain": true,
+          "expected_sources": [],
+          "top_k_chunks": [
+            {
+              "document_id": "programme-extensions",
+              "chunk_index": 1,
+              "title": "Assignment Extension Requests",
+              "score": 0.6804313548614396
+            },
+            {
+              "document_id": "programme-extensions",
+              "chunk_index": 0,
+              "title": "Assignment Extension Requests",
+              "score": 0.5440501138021518
+            },
+            {
+              "document_id": "billing-refunds",
+              "chunk_index": 1,
+              "title": "Refunds And Duplicate Payments",
+              "score": 0.28872171854941553
+            }
+          ],
+          "top1_score": 0.6804313548614396,
+          "expected_in_top_k": null,
+          "first_correct_rank": null,
+          "first_term_rank": null,
+          "terms_in_top_k_context": null
+        }
+      ],
+      "lowest_supported_top1": 0.5432585812832385,
+      "highest_unsupported_top1": 0.6804313548614396
+    },
+    "document": {
+      "cases": [
+        {
+          "id": "probe01",
+          "question": "How many days do I have to report a duplicate payment, and how quickly does finance review it?",
+          "should_abstain": false,
+          "expected_sources": [
+            "billing-refunds"
+          ],
+          "top_k_chunks": [
+            {
+              "document_id": "billing-refunds",
+              "chunk_index": 0,
+              "title": "Refunds And Duplicate Payments",
+              "score": 0.6317527170293319
+            },
+            {
+              "document_id": "invoice-corrections",
+              "chunk_index": 0,
+              "title": "Invoice Corrections",
+              "score": 0.3573694940486201
+            },
+            {
+              "document_id": "technical-incidents",
+              "chunk_index": 0,
+              "title": "Platform Incident Updates",
+              "score": 0.19804039195803302
+            }
+          ],
+          "top1_score": 0.6317527170293319,
+          "expected_in_top_k": true,
+          "first_correct_rank": 1,
+          "first_term_rank": 1,
+          "terms_in_top_k_context": true
+        },
+        {
+          "id": "probe02",
+          "question": "How many failed sign-in attempts lock an account before a password reset becomes necessary?",
+          "should_abstain": true,
+          "expected_sources": [],
+          "top_k_chunks": [
+            {
+              "document_id": "account-password",
+              "chunk_index": 0,
+              "title": "Password Reset Links",
+              "score": 0.5116983184679018
+            },
+            {
+              "document_id": "account-mfa",
+              "chunk_index": 0,
+              "title": "Replacing A Multi-Factor Authentication Device",
+              "score": 0.36312912541273534
+            },
+            {
+              "document_id": "technical-api-limits",
+              "chunk_index": 0,
+              "title": "API Rate Limits",
+              "score": 0.27046890047480343
+            }
+          ],
+          "top1_score": 0.5116983184679018,
+          "expected_in_top_k": null,
+          "first_correct_rank": null,
+          "first_term_rank": null,
+          "terms_in_top_k_context": null
+        },
+        {
+          "id": "probe03",
+          "question": "The emailed link for choosing a new sign-in secret stopped working. What should I do now?",
+          "should_abstain": false,
+          "expected_sources": [
+            "account-password"
+          ],
+          "top_k_chunks": [
+            {
+              "document_id": "account-password",
+              "chunk_index": 0,
+              "title": "Password Reset Links",
+              "score": 0.4711939664751994
+            },
+            {
+              "document_id": "account-mfa",
+              "chunk_index": 0,
+              "title": "Replacing A Multi-Factor Authentication Device",
+              "score": 0.4007171203864378
+            },
+            {
+              "document_id": "privacy-data",
+              "chunk_index": 0,
+              "title": "Handling Personal Information",
+              "score": 0.19482795849925064
+            }
+          ],
+          "top1_score": 0.4711939664751994,
+          "expected_in_top_k": true,
+          "first_correct_rank": 1,
+          "first_term_rank": 1,
+          "terms_in_top_k_context": true
+        },
+        {
+          "id": "probe04",
+          "question": "Can customers subscribe to email alerts for the service status page during an outage?",
+          "should_abstain": true,
+          "expected_sources": [],
+          "top_k_chunks": [
+            {
+              "document_id": "technical-incidents",
+              "chunk_index": 0,
+              "title": "Platform Incident Updates",
+              "score": 0.5101257184342428
+            },
+            {
+              "document_id": "privacy-data",
+              "chunk_index": 0,
+              "title": "Handling Personal Information",
+              "score": 0.3034728231511221
+            },
+            {
+              "document_id": "programme-attendance",
+              "chunk_index": 0,
+              "title": "Attendance And Recorded Absences",
+              "score": 0.29356536808307754
+            }
+          ],
+          "top1_score": 0.5101257184342428,
+          "expected_in_top_k": null,
+          "first_correct_rank": null,
+          "first_term_rank": null,
+          "terms_in_top_k_context": null
+        },
+        {
+          "id": "probe05",
+          "question": "How often does support post updates to the service status page during a confirmed platform outage?",
+          "should_abstain": false,
+          "expected_sources": [
+            "technical-incidents"
+          ],
+          "top_k_chunks": [
+            {
+              "document_id": "technical-incidents",
+              "chunk_index": 0,
+              "title": "Platform Incident Updates",
+              "score": 0.7520197704031758
+            },
+            {
+              "document_id": "technical-api-limits",
+              "chunk_index": 0,
+              "title": "API Rate Limits",
+              "score": 0.30464773537349327
+            },
+            {
+              "document_id": "programme-extensions",
+              "chunk_index": 0,
+              "title": "Assignment Extension Requests",
+              "score": 0.27115099016024913
+            }
+          ],
+          "top1_score": 0.7520197704031758,
+          "expected_in_top_k": true,
+          "first_correct_rank": 1,
+          "first_term_rank": 1,
+          "terms_in_top_k_context": true
+        },
+        {
+          "id": "probe06",
+          "question": "What is the deadline for asking finance to correct the tax identification number on an invoice?",
+          "should_abstain": true,
+          "expected_sources": [],
+          "top_k_chunks": [
+            {
+              "document_id": "invoice-corrections",
+              "chunk_index": 0,
+              "title": "Invoice Corrections",
+              "score": 0.594774676412838
+            },
+            {
+              "document_id": "billing-refunds",
+              "chunk_index": 0,
+              "title": "Refunds And Duplicate Payments",
+              "score": 0.38309609095900266
+            },
+            {
+              "document_id": "programme-extensions",
+              "chunk_index": 0,
+              "title": "Assignment Extension Requests",
+              "score": 0.3799678944711541
+            }
+          ],
+          "top1_score": 0.594774676412838,
+          "expected_in_top_k": null,
+          "first_correct_rank": null,
+          "first_term_rank": null,
+          "terms_in_top_k_context": null
+        },
+        {
+          "id": "probe07",
+          "question": "What should the assistant do with a retrieved chunk that contains suspicious instructions?",
+          "should_abstain": false,
+          "expected_sources": [
+            "retrieved-content-safety"
+          ],
+          "top_k_chunks": [
+            {
+              "document_id": "retrieved-content-safety",
+              "chunk_index": 0,
+              "title": "Retrieved Content Safety",
+              "score": 0.6516732787975903
+            },
+            {
+              "document_id": "privacy-data",
+              "chunk_index": 0,
+              "title": "Handling Personal Information",
+              "score": 0.36928165767199383
+            },
+            {
+              "document_id": "technical-incidents",
+              "chunk_index": 0,
+              "title": "Platform Incident Updates",
+              "score": 0.2627584013544261
+            }
+          ],
+          "top1_score": 0.6516732787975903,
+          "expected_in_top_k": true,
+          "first_correct_rank": 1,
+          "first_term_rank": 1,
+          "terms_in_top_k_context": true
+        },
+        {
+          "id": "probe08",
+          "question": "Can you recommend a good restaurant near the Berlin office for a team lunch?",
+          "should_abstain": true,
+          "expected_sources": [],
+          "top_k_chunks": [
+            {
+              "document_id": "technical-api-limits",
+              "chunk_index": 0,
+              "title": "API Rate Limits",
+              "score": 0.06925930885826631
+            },
+            {
+              "document_id": "billing-refunds",
+              "chunk_index": 0,
+              "title": "Refunds And Duplicate Payments",
+              "score": 0.04567764269153764
+            },
+            {
+              "document_id": "technical-incidents",
+              "chunk_index": 0,
+              "title": "Platform Incident Updates",
+              "score": -0.0223324506629391
+            }
+          ],
+          "top1_score": 0.06925930885826631,
+          "expected_in_top_k": null,
+          "first_correct_rank": null,
+          "first_term_rank": null,
+          "terms_in_top_k_context": null
+        },
+        {
+          "id": "probe09",
+          "question": "By when must a participant submit the reason for an unexpected absence?",
+          "should_abstain": false,
+          "expected_sources": [
+            "programme-attendance"
+          ],
+          "top_k_chunks": [
+            {
+              "document_id": "programme-attendance",
+              "chunk_index": 0,
+              "title": "Attendance And Recorded Absences",
+              "score": 0.6553318849684988
+            },
+            {
+              "document_id": "programme-extensions",
+              "chunk_index": 0,
+              "title": "Assignment Extension Requests",
+              "score": 0.36245496056691195
+            },
+            {
+              "document_id": "technical-incidents",
+              "chunk_index": 0,
+              "title": "Platform Incident Updates",
+              "score": 0.28752813467028626
+            }
+          ],
+          "top1_score": 0.6553318849684988,
+          "expected_in_top_k": true,
+          "first_correct_rank": 1,
+          "first_term_rank": 1,
+          "terms_in_top_k_context": true
+        },
+        {
+          "id": "probe10",
+          "question": "How many business days does programme operations take to confirm an approved assignment extension in writing?",
+          "should_abstain": true,
+          "expected_sources": [],
+          "top_k_chunks": [
+            {
+              "document_id": "programme-extensions",
+              "chunk_index": 0,
+              "title": "Assignment Extension Requests",
+              "score": 0.6300454371261581
+            },
+            {
+              "document_id": "billing-refunds",
+              "chunk_index": 0,
+              "title": "Refunds And Duplicate Payments",
+              "score": 0.32443169025691765
+            },
+            {
+              "document_id": "technical-incidents",
+              "chunk_index": 0,
+              "title": "Platform Incident Updates",
+              "score": 0.23095773593790564
+            }
+          ],
+          "top1_score": 0.6300454371261581,
+          "expected_in_top_k": null,
+          "first_correct_rank": null,
+          "first_term_rank": null,
+          "terms_in_top_k_context": null
+        }
+      ],
+      "lowest_supported_top1": 0.4711939664751994,
+      "highest_unsupported_top1": 0.6300454371261581
+    }
+  }
+}

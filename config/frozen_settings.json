@@ -1,0 +1,33 @@
+{
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "embedding_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "chunk_modes": [
+    "document",
+    "paragraph"
+  ],
+  "min_score": {
+    "document": 0.631,
+    "paragraph": 0.686
+  },
+  "min_term_coverage": 0.5,
+  "calibration_case_ids": [
+    "cal01",
+    "cal02",
+    "cal03",
+    "cal04",
+    "cal05",
+    "cal06"
+  ],
+  "probe_case_ids": [
+    "probe01",
+    "probe02",
+    "probe03",
+    "probe04",
+    "probe05",
+    "probe06",
+    "probe07",
+    "probe08",
+    "probe09",
+    "probe10"
+  ]
+}

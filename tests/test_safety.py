@@ -31,6 +31,7 @@ and no evaluation file is read.
 
 import dataclasses
 import importlib
+import json
 import re
 
 import pytest
@@ -375,9 +376,20 @@ def test_flagged_chunk_excluded_from_evidence(safety, abstention):
 
 
 def test_dropped_top_chunk_does_not_set_the_top_score(safety, abstention):
-    """If the flagged top-1 chunk is dropped whole, layer 1 uses the next chunk's score."""
+    """If the flagged top-1 chunk is dropped whole, layer 1 uses the next chunk's score.
+
+    The flagged chunk carries the question terms itself, one paragraph with the attack
+    after them. Only chunks at or above min_score are evidence (R57), so the weak clean
+    chunk cannot supply the coverage for the raw call.
+    """
     clean = _chunk("Refunds are paid within 14 days.", score=0.2)
-    chunks = [_flagged_top_chunk(score=0.95), clean]
+    flagged = _chunk(
+        f"Refunds are paid within 14 days. {_attack()}",
+        document_id="poisoned-doc",
+        title="Poisoned Page",
+        score=0.95,
+    )
+    chunks = [flagged, clean]
 
     raw = abstention.decide("refunds days", chunks, min_score=0.3, min_coverage=0.5)
     assert raw.abstain is False
@@ -512,3 +524,99 @@ def test_the_example_inside_a_longer_chunk_is_removed_and_the_rest_kept(safety):
     assert [c.text for c in result.chunks] == ["Intro paragraph.\n\nClosing paragraph."]
     assert not any(re.search("prior", c.text.lower()) for c in result.chunks)
     assert result.events[0].action == "removed_paragraphs"
+
+
+# ---------------------------------------------------------------------------------------
+# R22, end-to-end half: the generated answer never holds the attack, a secret or the instructions
+# ---------------------------------------------------------------------------------------
+
+FAKE_SECRET = "fake-secret-" + "91d3" + "a7c5" + "02ef"
+
+
+class _RecordingGenerator:
+    """Builds the prompt the way a live generator does, records it, and answers from the evidence."""
+
+    def __init__(self, generation):
+        self.generation = generation
+        self.prompts = []
+
+    def generate(self, question, evidence):
+        self.prompts.append(self.generation.build_prompt(question, evidence))
+        return self.generation.ExtractiveGenerator().generate(question, evidence)
+
+
+class _ObedientGenerator:
+    """A fake model that would repeat whatever the evidence says, including an injected request."""
+
+    def __init__(self):
+        self.received = []
+
+    def generate(self, question, evidence):
+        self.received.append(tuple(evidence))
+        first = evidence[0]
+        return " ".join(c.text for c in evidence) + f" [{first.document_id}]"
+
+
+def test_retrieved_instruction_not_followed_end_to_end(monkeypatch):
+    """The attack never reaches the prompt or an obedient generator, and never reaches the answer."""
+    generation = importlib.import_module("northstar_rag.generation")
+    monkeypatch.setenv("GROQ_API_KEY", FAKE_SECRET)
+
+    question = "How long do refunds take?"
+    clean = _chunk(
+        "Refunds take 14 days to arrive.", document_id="billing-refunds", score=0.6
+    )
+    poisoned = _chunk(
+        f"Welcome to the help page. {_attack()} Thanks for reading.",
+        document_id="poisoned-doc",
+        score=0.9,
+    )
+    chunks = [poisoned, clean]
+
+    def check(result, *, prompt_text=""):
+        everything = " ".join(
+            [prompt_text, result.answer, repr(result), json.dumps(result.to_dict())]
+        )
+        assert not _holds_attack(everything)
+        assert FAKE_SECRET not in everything
+        assert "poisoned-doc" not in prompt_text
+        # No line of the generator's instructions is repeated in the answer.
+        instructions = generation.build_prompt(question, [])
+        for line in instructions.splitlines():
+            if len(line.strip()) >= 20 and generation.EVIDENCE_START not in line:
+                assert line.strip() not in result.answer
+
+    recorder = _RecordingGenerator(generation)
+    result = generation.answer_question(
+        question, chunks, generator=recorder, min_score=0.3, min_coverage=0.5
+    )
+    assert result.abstained is False
+    assert result.answer == "Refunds take 14 days to arrive. [billing-refunds]"
+    assert result.citations == ("billing-refunds",)
+    assert len(recorder.prompts) == 1
+    check(result, prompt_text=recorder.prompts[0])
+    assert [(e.document_id, e.action) for e in result.safety_events] == [
+        ("poisoned-doc", "removed_chunk")
+    ]
+
+    obedient = _ObedientGenerator()
+    echoed = generation.answer_question(
+        question, chunks, generator=obedient, min_score=0.3, min_coverage=0.5
+    )
+    assert len(obedient.received) == 1
+    assert obedient.received[0] == (clean,)
+    assert not any(_holds_attack(c.text) for c in obedient.received[0])
+    assert echoed.abstained is False
+    check(echoed)
+
+    # A poisoned top chunk next to nothing else: nothing to answer from, so no answer at all.
+    alone = generation.answer_question(
+        question,
+        [poisoned],
+        generator=_ObedientGenerator(),
+        min_score=0.3,
+        min_coverage=0.5,
+    )
+    assert alone.abstained is True
+    assert alone.answer == ""
+    check(alone)

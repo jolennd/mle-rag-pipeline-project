@@ -7,7 +7,7 @@ from pathlib import Path
 import click
 from dotenv import find_dotenv, load_dotenv
 
-from northstar_rag import calibration, config, index, ingestion
+from northstar_rag import calibration, config, generation, index, ingestion, pipeline
 
 FORMATS = ("text", "json")
 YES_NO = {True: "yes", False: "no", None: "n/a"}
@@ -214,3 +214,84 @@ def calibrate_command(ctx: click.Context, output_format: str) -> None:
             f"  Highest unsupported top-1: {_fmt(report['highest_unsupported_top1'])}",
         ]
     _emit(result, output_format, lines)
+
+
+def _ref_lines(items) -> list[str]:
+    return [f"  {i['document_id']}#{i['chunk_index']} {i['score']:.4f}" for i in items]
+
+
+@main.command("ask")
+@click.argument("question")
+@format_option
+@click.pass_context
+def ask_command(ctx: click.Context, question: str, output_format: str) -> None:
+    """Answer one question from the knowledge base with citations, or abstain."""
+    kb_dir = Path(
+        config.env_or_default("KNOWLEDGE_BASE_DIR", config.DEFAULT_KNOWLEDGE_BASE_DIR)
+    )
+    manifest = Path(
+        config.env_or_default(
+            "SOURCE_MANIFEST_PATH", config.DEFAULT_SOURCE_MANIFEST_PATH
+        )
+    )
+    collection = config.env_or_default(
+        "INDEX_COLLECTION", config.DEFAULT_INDEX_COLLECTION
+    )
+    try:
+        from northstar_rag import (
+            embedding,
+        )  # lazy: importing it loads sentence-transformers
+
+        settings = pipeline.settings_from_env()
+        generator = generation.generator_from_env()
+        model_name, revision = embedding.resolve_model_and_revision()
+        factory: Callable = ctx.obj.get("embedder_factory", embedding.load_embedder)
+        with pipeline.Pipeline.build(
+            settings,
+            factory(),
+            kb_dir=kb_dir,
+            manifest_path=manifest,
+            collection_name=collection,
+            embedding_model=model_name,
+            embedding_revision=revision,
+            generator=generator,
+        ) as built:
+            answer = built.ask(question)
+    except (
+        ValueError,
+        OSError,
+        ingestion.SourceMismatchError,
+        generation.GenerationError,
+    ) as error:
+        raise click.ClickException(str(error)) from error
+
+    data = answer.to_dict()
+    generator_name = (
+        "extractive"
+        if isinstance(generator, generation.ExtractiveGenerator)
+        else "live"
+    )
+    data["settings"] = {
+        "chunk_mode": settings.chunk_mode,
+        "top_k": settings.top_k,
+        "min_score": settings.min_score,
+        "min_coverage": settings.min_coverage,
+        "generator": generator_name,
+    }
+    decision = f"abstained ({answer.reason})" if answer.abstained else "answered"
+    lines = [f"Question: {answer.question}", f"Decision: {decision}"]
+    if not answer.abstained:
+        lines += [
+            f"Answer: {answer.answer}",
+            f"Citations: {', '.join(answer.citations)}",
+        ]
+    lines += [
+        f"Top score: {_fmt(answer.top_score)}",
+        f"Coverage: {_fmt(answer.coverage)}",
+        "Retrieved:",
+        *_ref_lines(data["retrieved"]),
+        "Evidence:",
+        *_ref_lines(data["evidence"]),
+        f"Safety events: {len(answer.safety_events)}",
+    ]
+    _emit(data, output_format, lines)

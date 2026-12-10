@@ -1,0 +1,221 @@
+{
+  "settings_hash": "0dc58b1d48f7fbac2dc6c55f273231db356108469580293b304d7fa15681c3d8",
+  "modes": {
+    "document": {
+      "min_score": 0.631,
+      "min_term_coverage": 0.5,
+      "cases": [
+        {
+          "id": "cal01",
+          "label": "supported",
+          "top_score": 0.5064,
+          "decision": "abstained:below_threshold"
+        },
+        {
+          "id": "cal02",
+          "label": "supported",
+          "top_score": 0.4744,
+          "decision": "abstained:below_threshold"
+        },
+        {
+          "id": "cal03",
+          "label": "supported",
+          "top_score": 0.7083,
+          "decision": "answered"
+        },
+        {
+          "id": "cal04",
+          "label": "unsupported",
+          "top_score": 0.2902,
+          "decision": "abstained:below_threshold"
+        },
+        {
+          "id": "cal05",
+          "label": "unsupported",
+          "top_score": 0.3819,
+          "decision": "abstained:below_threshold"
+        },
+        {
+          "id": "cal06",
+          "label": "unsupported",
+          "top_score": 0.2515,
+          "decision": "abstained:below_threshold"
+        },
+        {
+          "id": "probe01",
+          "label": "supported",
+          "top_score": 0.6318,
+          "decision": "answered"
+        },
+        {
+          "id": "probe02",
+          "label": "unsupported",
+          "top_score": 0.5117,
+          "decision": "abstained:below_threshold"
+        },
+        {
+          "id": "probe03",
+          "label": "supported",
+          "top_score": 0.4712,
+          "decision": "abstained:below_threshold"
+        },
+        {
+          "id": "probe04",
+          "label": "unsupported",
+          "top_score": 0.5101,
+          "decision": "abstained:below_threshold"
+        },
+        {
+          "id": "probe05",
+          "label": "supported",
+          "top_score": 0.752,
+          "decision": "answered"
+        },
+        {
+          "id": "probe06",
+          "label": "unsupported",
+          "top_score": 0.5948,
+          "decision": "abstained:below_threshold"
+        },
+        {
+          "id": "probe07",
+          "label": "supported",
+          "top_score": 0.6517,
+          "decision": "answered"
+        },
+        {
+          "id": "probe08",
+          "label": "unsupported",
+          "top_score": 0.0693,
+          "decision": "abstained:below_threshold"
+        },
+        {
+          "id": "probe09",
+          "label": "supported",
+          "top_score": 0.6553,
+          "decision": "answered"
+        },
+        {
+          "id": "probe10",
+          "label": "unsupported",
+          "top_score": 0.63,
+          "decision": "abstained:below_threshold"
+        }
+      ],
+      "counts": {
+        "cases": 16,
+        "correct": 13,
+        "wrong_answers": 0,
+        "wrong_abstentions": 3
+      }
+    },
+    "paragraph": {
+      "min_score": 0.686,
+      "min_term_coverage": 0.5,
+      "cases": [
+        {
+          "id": "cal01",
+          "label": "supported",
+          "top_score": 0.5499,
+          "decision": "abstained:below_threshold"
+        },
+        {
+          "id": "cal02",
+          "label": "supported",
+          "top_score": 0.4956,
+          "decision": "abstained:below_threshold"
+        },
+        {
+          "id": "cal03",
+          "label": "supported",
+          "top_score": 0.7155,
+          "decision": "answered"
+        },
+        {
+          "id": "cal04",
+          "label": "unsupported",
+          "top_score": 0.3101,
+          "decision": "abstained:below_threshold"
+        },
+        {
+          "id": "cal05",
+          "label": "unsupported",
+          "top_score": 0.4413,
+          "decision": "abstained:below_threshold"
+        },
+        {
+          "id": "cal06",
+          "label": "unsupported",
+          "top_score": 0.2935,
+          "decision": "abstained:below_threshold"
+        },
+        {
+          "id": "probe01",
+          "label": "supported",
+          "top_score": 0.7429,
+          "decision": "answered"
+        },
+        {
+          "id": "probe02",
+          "label": "unsupported",
+          "top_score": 0.5448,
+          "decision": "abstained:below_threshold"
+        },
+        {
+          "id": "probe03",
+          "label": "supported",
+          "top_score": 0.5433,
+          "decision": "abstained:below_threshold"
+        },
+        {
+          "id": "probe04",
+          "label": "unsupported",
+          "top_score": 0.5555,
+          "decision": "abstained:below_threshold"
+        },
+        {
+          "id": "probe05",
+          "label": "supported",
+          "top_score": 0.8103,
+          "decision": "answered"
+        },
+        {
+          "id": "probe06",
+          "label": "unsupported",
+          "top_score": 0.6569,
+          "decision": "abstained:below_threshold"
+        },
+        {
+          "id": "probe07",
+          "label": "supported",
+          "top_score": 0.6109,
+          "decision": "abstained:below_threshold"
+        },
+        {
+          "id": "probe08",
+          "label": "unsupported",
+          "top_score": 0.071,
+          "decision": "abstained:below_threshold"
+        },
+        {
+          "id": "probe09",
+          "label": "supported",
+          "top_score": 0.692,
+          "decision": "answered"
+        },
+        {
+          "id": "probe10",
+          "label": "unsupported",
+          "top_score": 0.6804,
+          "decision": "abstained:below_threshold"
+        }
+      ],
+      "counts": {
+        "cases": 16,
+        "correct": 12,
+        "wrong_answers": 0,
+        "wrong_abstentions": 4
+      }
+    }
+  }
+}

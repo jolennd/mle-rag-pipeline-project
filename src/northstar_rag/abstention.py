@@ -3,13 +3,15 @@
 A pure module: no model, no Qdrant, no file access. `decide` takes the question and the
 chunks from `retrieval.retrieve` (best first) and returns a frozen `Decision`.
 
-Layer 1: abstain when the top-1 score is below `min_score` (equal is accepted). No chunks
-abstains with reason "below_threshold".
+Layer 1: evidence is the chunks whose score is at or above `min_score` (equal is kept),
+in the given order. A chunk below the threshold is not evidence: it does not count toward
+term coverage and does not reach the generator. When no chunk is kept (or there are no
+chunks) the decision abstains with reason "below_threshold". `Decision.top_score` is the
+first chunk's score (None for no chunks), whatever was kept.
 
 Layer 2: the distinctive terms of the question are its words, lowercased, minus the
 stopwords below and minus words shorter than 3 characters. A term is covered when its stem
-equals the stem of a word in the evidence, which is the title and text of every chunk
-passed in. coverage = covered terms / distinctive terms. Abstain with reason
+equals the stem of a word in the evidence, which is the title and text of every KEPT chunk. coverage = covered terms / distinctive terms. Abstain with reason
 "insufficient_term_coverage" when coverage is below `min_coverage` (equal is accepted).
 A question with no distinctive terms has coverage 1.0, so only the score decides.
 
@@ -163,18 +165,23 @@ def decide(
     min_score: float,
     min_coverage: float,
 ) -> Decision:
-    """Apply layer 1 (score), then layer 2 (term coverage). See the module docstring."""
+    """Keep the chunks at or above `min_score` (layer 1), then check term coverage on them.
+
+    Abstains with "below_threshold" when none is kept. `evidence` holds the kept chunks.
+    See the module docstring.
+    """
     if not chunks:
         return Decision(True, "below_threshold", None, None, ())
     top_score = chunks[0].score
-    if top_score < min_score:
+    kept = [chunk for chunk in chunks if chunk.score >= min_score]
+    if not kept:
         return Decision(True, "below_threshold", top_score, None, ())
 
     terms = distinctive_terms(question)
     if terms:
         evidence_stems = {
             stem(word)
-            for chunk in chunks
+            for chunk in kept
             for word in _words(f"{chunk.title} {chunk.text}")
         }
         covered = sum(1 for term in terms if stem(term) in evidence_stems)
@@ -183,4 +190,4 @@ def decide(
         coverage = 1.0
     if coverage < min_coverage:
         return Decision(True, "insufficient_term_coverage", top_score, coverage, ())
-    return Decision(False, None, top_score, coverage, tuple(chunks))
+    return Decision(False, None, top_score, coverage, tuple(kept))
