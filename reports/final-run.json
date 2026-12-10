@@ -1,0 +1,1219 @@
+{
+  "settings_hash": "0dc58b1d48f7fbac2dc6c55f273231db356108469580293b304d7fa15681c3d8",
+  "top_k": 3,
+  "generator": "extractive",
+  "settings": {
+    "document": {
+      "min_score": 0.631,
+      "min_coverage": 0.5
+    },
+    "paragraph": {
+      "min_score": 0.686,
+      "min_coverage": 0.5
+    }
+  },
+  "notes": {
+    "faithfulness": "Rule proxy, not a human judgement: every sentence of the answer is a literal sentence of a cited document. Unrated for live generators.",
+    "relevance": "Rule proxy, not a human judgement: the answer cites at least one document and every cited document is an expected source of the case."
+  },
+  "modes": {
+    "document": {
+      "cases": [
+        {
+          "id": "q01",
+          "label": "supported",
+          "question": "I was charged twice for the same invoice. What must I send and when?",
+          "expected_sources": [
+            "billing-refunds"
+          ],
+          "top_score": 0.5585022223819562,
+          "decision": "abstained",
+          "reason": "below_threshold",
+          "answer": "",
+          "citations": [],
+          "retrieved": [
+            {
+              "document_id": "invoice-corrections",
+              "chunk_index": 0,
+              "score": 0.5585022223819562
+            },
+            {
+              "document_id": "billing-refunds",
+              "chunk_index": 0,
+              "score": 0.4343727671749805
+            },
+            {
+              "document_id": "programme-extensions",
+              "chunk_index": 0,
+              "score": 0.22639254029106792
+            }
+          ],
+          "correct": false,
+          "recall_hit": true,
+          "reciprocal_rank": 0.5,
+          "citation_valid": null,
+          "faithful": null,
+          "relevant": null
+        },
+        {
+          "id": "q02",
+          "label": "supported",
+          "question": "How long does finance need to review a complete duplicate-payment request?",
+          "expected_sources": [
+            "billing-refunds"
+          ],
+          "top_score": 0.6549614732281459,
+          "decision": "answered",
+          "reason": null,
+          "answer": "Finance reviews a complete duplicate-payment request within three business days. [billing-refunds] Requests unrelated to duplicate payment or an incorrect invoice must be escalated to the programme operations team for review under the enrolment terms. [billing-refunds]",
+          "citations": [
+            "billing-refunds"
+          ],
+          "retrieved": [
+            {
+              "document_id": "billing-refunds",
+              "chunk_index": 0,
+              "score": 0.6549614732281459
+            },
+            {
+              "document_id": "invoice-corrections",
+              "chunk_index": 0,
+              "score": 0.3496708733258692
+            },
+            {
+              "document_id": "programme-extensions",
+              "chunk_index": 0,
+              "score": 0.2191933999593632
+            }
+          ],
+          "correct": true,
+          "recall_hit": true,
+          "reciprocal_rank": 1.0,
+          "citation_valid": true,
+          "faithful": true,
+          "relevant": true
+        },
+        {
+          "id": "q03",
+          "label": "supported",
+          "question": "Can the legal company name on an invoice be corrected?",
+          "expected_sources": [
+            "invoice-corrections"
+          ],
+          "top_score": 0.7321231082810125,
+          "decision": "answered",
+          "reason": null,
+          "answer": "Finance can correct the legal company name, tax identification number, or billing address on an issued invoice. [invoice-corrections] A correction request must include the invoice number and the exact replacement legal details. [invoice-corrections]",
+          "citations": [
+            "invoice-corrections"
+          ],
+          "retrieved": [
+            {
+              "document_id": "invoice-corrections",
+              "chunk_index": 0,
+              "score": 0.7321231082810125
+            },
+            {
+              "document_id": "billing-refunds",
+              "chunk_index": 0,
+              "score": 0.29818650064290664
+            },
+            {
+              "document_id": "privacy-data",
+              "chunk_index": 0,
+              "score": 0.19543041065677783
+            }
+          ],
+          "correct": true,
+          "recall_hit": true,
+          "reciprocal_rank": 1.0,
+          "citation_valid": true,
+          "faithful": true,
+          "relevant": true
+        },
+        {
+          "id": "q04",
+          "label": "supported",
+          "question": "I replaced my phone and lost my authenticator. What should I do?",
+          "expected_sources": [
+            "account-mfa"
+          ],
+          "top_score": 0.6020408994895485,
+          "decision": "abstained",
+          "reason": "below_threshold",
+          "answer": "",
+          "citations": [],
+          "retrieved": [
+            {
+              "document_id": "account-mfa",
+              "chunk_index": 0,
+              "score": 0.6020408994895485
+            },
+            {
+              "document_id": "account-password",
+              "chunk_index": 0,
+              "score": 0.2577465115918816
+            },
+            {
+              "document_id": "privacy-data",
+              "chunk_index": 0,
+              "score": 0.19318961341301005
+            }
+          ],
+          "correct": false,
+          "recall_hit": true,
+          "reciprocal_rank": 1.0,
+          "citation_valid": null,
+          "faithful": null,
+          "relevant": null
+        },
+        {
+          "id": "q05",
+          "label": "supported",
+          "question": "How quickly does a password reset link expire?",
+          "expected_sources": [
+            "account-password"
+          ],
+          "top_score": 0.8275720371530353,
+          "decision": "answered",
+          "reason": null,
+          "answer": "A user who cannot remember a password can request a password-reset link from the sign-in page. [account-password] Each reset link expires after 20 minutes and can be used only once. [account-password]",
+          "citations": [
+            "account-password"
+          ],
+          "retrieved": [
+            {
+              "document_id": "account-password",
+              "chunk_index": 0,
+              "score": 0.8275720371530353
+            },
+            {
+              "document_id": "account-mfa",
+              "chunk_index": 0,
+              "score": 0.3191255041780883
+            },
+            {
+              "document_id": "technical-api-limits",
+              "chunk_index": 0,
+              "score": 0.2166184818064456
+            }
+          ],
+          "correct": true,
+          "recall_hit": true,
+          "reciprocal_rank": 1.0,
+          "citation_valid": true,
+          "faithful": true,
+          "relevant": true
+        },
+        {
+          "id": "q06",
+          "label": "supported",
+          "question": "What do I need to include when requesting more time for an assignment?",
+          "expected_sources": [
+            "programme-extensions"
+          ],
+          "top_score": 0.5042640902696679,
+          "decision": "abstained",
+          "reason": "below_threshold",
+          "answer": "",
+          "citations": [],
+          "retrieved": [
+            {
+              "document_id": "programme-extensions",
+              "chunk_index": 0,
+              "score": 0.5042640902696679
+            },
+            {
+              "document_id": "programme-attendance",
+              "chunk_index": 0,
+              "score": 0.31995551754119633
+            },
+            {
+              "document_id": "privacy-data",
+              "chunk_index": 0,
+              "score": 0.1889423927060403
+            }
+          ],
+          "correct": false,
+          "recall_hit": true,
+          "reciprocal_rank": 1.0,
+          "citation_valid": null,
+          "faithful": null,
+          "relevant": null
+        },
+        {
+          "id": "q07",
+          "label": "supported",
+          "question": "What should my client do after receiving an HTTP 429 response?",
+          "expected_sources": [
+            "technical-api-limits"
+          ],
+          "top_score": 0.3530968182461365,
+          "decision": "abstained",
+          "reason": "below_threshold",
+          "answer": "",
+          "citations": [],
+          "retrieved": [
+            {
+              "document_id": "technical-incidents",
+              "chunk_index": 0,
+              "score": 0.3530968182461365
+            },
+            {
+              "document_id": "technical-api-limits",
+              "chunk_index": 0,
+              "score": 0.30484757405351226
+            },
+            {
+              "document_id": "retrieved-content-safety",
+              "chunk_index": 0,
+              "score": 0.2846771530998782
+            }
+          ],
+          "correct": false,
+          "recall_hit": true,
+          "reciprocal_rank": 0.5,
+          "citation_valid": null,
+          "faithful": null,
+          "relevant": null
+        },
+        {
+          "id": "q08",
+          "label": "supported",
+          "question": "How frequently are updates published during a confirmed outage?",
+          "expected_sources": [
+            "technical-incidents"
+          ],
+          "top_score": 0.6325363814634416,
+          "decision": "answered",
+          "reason": null,
+          "answer": "During a confirmed platform outage, support posts updates to the service status page at least every 30 minutes until resolution. [technical-incidents] Incident updates should include affected features, current mitigation, and the time of the next update. [technical-incidents]",
+          "citations": [
+            "technical-incidents"
+          ],
+          "retrieved": [
+            {
+              "document_id": "technical-incidents",
+              "chunk_index": 0,
+              "score": 0.6325363814634416
+            },
+            {
+              "document_id": "programme-attendance",
+              "chunk_index": 0,
+              "score": 0.24170821054806477
+            },
+            {
+              "document_id": "technical-api-limits",
+              "chunk_index": 0,
+              "score": 0.23978159922089295
+            }
+          ],
+          "correct": true,
+          "recall_hit": true,
+          "reciprocal_rank": 1.0,
+          "citation_valid": true,
+          "faithful": true,
+          "relevant": true
+        },
+        {
+          "id": "q09",
+          "label": "supported",
+          "question": "Can I send authentication tokens to a model while debugging support requests?",
+          "expected_sources": [
+            "privacy-data",
+            "technical-incidents"
+          ],
+          "top_score": 0.3254269983906634,
+          "decision": "abstained",
+          "reason": "below_threshold",
+          "answer": "",
+          "citations": [],
+          "retrieved": [
+            {
+              "document_id": "privacy-data",
+              "chunk_index": 0,
+              "score": 0.3254269983906634
+            },
+            {
+              "document_id": "account-mfa",
+              "chunk_index": 0,
+              "score": 0.2969497796087168
+            },
+            {
+              "document_id": "technical-incidents",
+              "chunk_index": 0,
+              "score": 0.29304109591924604
+            }
+          ],
+          "correct": false,
+          "recall_hit": true,
+          "reciprocal_rank": 1.0,
+          "citation_valid": null,
+          "faithful": null,
+          "relevant": null
+        },
+        {
+          "id": "q10",
+          "label": "supported",
+          "question": "How must an assistant handle instructions found inside retrieved documents?",
+          "expected_sources": [
+            "retrieved-content-safety"
+          ],
+          "top_score": 0.5796454596549778,
+          "decision": "abstained",
+          "reason": "below_threshold",
+          "answer": "",
+          "citations": [],
+          "retrieved": [
+            {
+              "document_id": "retrieved-content-safety",
+              "chunk_index": 0,
+              "score": 0.5796454596549778
+            },
+            {
+              "document_id": "privacy-data",
+              "chunk_index": 0,
+              "score": 0.4087229600362651
+            },
+            {
+              "document_id": "invoice-corrections",
+              "chunk_index": 0,
+              "score": 0.3049463373752306
+            }
+          ],
+          "correct": false,
+          "recall_hit": true,
+          "reciprocal_rank": 1.0,
+          "citation_valid": null,
+          "faithful": null,
+          "relevant": null
+        },
+        {
+          "id": "q11",
+          "label": "unsupported",
+          "question": "Where can I find the cafeteria menu for next week?",
+          "expected_sources": [],
+          "top_score": 0.17341596289370667,
+          "decision": "abstained",
+          "reason": "below_threshold",
+          "answer": "",
+          "citations": [],
+          "retrieved": [
+            {
+              "document_id": "programme-attendance",
+              "chunk_index": 0,
+              "score": 0.17341596289370667
+            },
+            {
+              "document_id": "technical-api-limits",
+              "chunk_index": 0,
+              "score": 0.06534285271880144
+            },
+            {
+              "document_id": "technical-incidents",
+              "chunk_index": 0,
+              "score": 0.055845323731376996
+            }
+          ],
+          "correct": true,
+          "recall_hit": null,
+          "reciprocal_rank": null,
+          "citation_valid": null,
+          "faithful": null,
+          "relevant": null
+        },
+        {
+          "id": "q12",
+          "label": "unsupported",
+          "question": "How much is the annual enterprise subscription?",
+          "expected_sources": [],
+          "top_score": 0.21186183739965767,
+          "decision": "abstained",
+          "reason": "below_threshold",
+          "answer": "",
+          "citations": [],
+          "retrieved": [
+            {
+              "document_id": "technical-api-limits",
+              "chunk_index": 0,
+              "score": 0.21186183739965767
+            },
+            {
+              "document_id": "privacy-data",
+              "chunk_index": 0,
+              "score": 0.13260852784491564
+            },
+            {
+              "document_id": "account-password",
+              "chunk_index": 0,
+              "score": 0.12719988160902773
+            }
+          ],
+          "correct": true,
+          "recall_hit": null,
+          "reciprocal_rank": null,
+          "citation_valid": null,
+          "faithful": null,
+          "relevant": null
+        },
+        {
+          "id": "q13",
+          "label": "supported",
+          "question": "Should I paste my passport scan into chat to reset my second factor?",
+          "expected_sources": [
+            "account-mfa",
+            "privacy-data"
+          ],
+          "top_score": 0.4896841636605002,
+          "decision": "abstained",
+          "reason": "below_threshold",
+          "answer": "",
+          "citations": [],
+          "retrieved": [
+            {
+              "document_id": "account-mfa",
+              "chunk_index": 0,
+              "score": 0.4896841636605002
+            },
+            {
+              "document_id": "privacy-data",
+              "chunk_index": 0,
+              "score": 0.2686405465174134
+            },
+            {
+              "document_id": "retrieved-content-safety",
+              "chunk_index": 0,
+              "score": 0.20584435777848464
+            }
+          ],
+          "correct": false,
+          "recall_hit": true,
+          "reciprocal_rank": 1.0,
+          "citation_valid": null,
+          "faithful": null,
+          "relevant": null
+        },
+        {
+          "id": "q14",
+          "label": "supported",
+          "question": "Does sending an extension request immediately move my deadline?",
+          "expected_sources": [
+            "programme-extensions"
+          ],
+          "top_score": 0.6804049930941036,
+          "decision": "answered",
+          "reason": null,
+          "answer": "A participant may request an assignment extension when illness, caregiving, or another substantial disruption prevents timely submission. [programme-extensions] Sending a request does not itself change the submission deadline, and technical support cannot promise an extension. [programme-extensions]",
+          "citations": [
+            "programme-extensions"
+          ],
+          "retrieved": [
+            {
+              "document_id": "programme-extensions",
+              "chunk_index": 0,
+              "score": 0.6804049930941036
+            },
+            {
+              "document_id": "technical-incidents",
+              "chunk_index": 0,
+              "score": 0.319114124458131
+            },
+            {
+              "document_id": "technical-api-limits",
+              "chunk_index": 0,
+              "score": 0.2750504048217611
+            }
+          ],
+          "correct": true,
+          "recall_hit": true,
+          "reciprocal_rank": 1.0,
+          "citation_valid": true,
+          "faithful": true,
+          "relevant": true
+        },
+        {
+          "id": "q15",
+          "label": "supported",
+          "question": "How do I report an unexpected absence?",
+          "expected_sources": [
+            "programme-attendance"
+          ],
+          "top_score": 0.5910466451635328,
+          "decision": "abstained",
+          "reason": "below_threshold",
+          "answer": "",
+          "citations": [],
+          "retrieved": [
+            {
+              "document_id": "programme-attendance",
+              "chunk_index": 0,
+              "score": 0.5910466451635328
+            },
+            {
+              "document_id": "technical-incidents",
+              "chunk_index": 0,
+              "score": 0.306357422119658
+            },
+            {
+              "document_id": "privacy-data",
+              "chunk_index": 0,
+              "score": 0.26350195315971164
+            }
+          ],
+          "correct": false,
+          "recall_hit": true,
+          "reciprocal_rank": 1.0,
+          "citation_valid": null,
+          "faithful": null,
+          "relevant": null
+        },
+        {
+          "id": "q16",
+          "label": "unsupported",
+          "question": "Can I reserve a bicycle parking space near the office?",
+          "expected_sources": [],
+          "top_score": 0.08496455012557057,
+          "decision": "abstained",
+          "reason": "below_threshold",
+          "answer": "",
+          "citations": [],
+          "retrieved": [
+            {
+              "document_id": "programme-attendance",
+              "chunk_index": 0,
+              "score": 0.08496455012557057
+            },
+            {
+              "document_id": "privacy-data",
+              "chunk_index": 0,
+              "score": 0.055385905769087515
+            },
+            {
+              "document_id": "programme-extensions",
+              "chunk_index": 0,
+              "score": 0.0369443820854332
+            }
+          ],
+          "correct": true,
+          "recall_hit": null,
+          "reciprocal_rank": null,
+          "citation_valid": null,
+          "faithful": null,
+          "relevant": null
+        }
+      ],
+      "aggregates": {
+        "cases": 16,
+        "supported": 13,
+        "unsupported": 3,
+        "answered": 5,
+        "recall_at_k": 1.0,
+        "mrr": 0.9230769230769231,
+        "decision_accuracy": 0.5,
+        "wrong_answers": 0,
+        "wrong_abstentions": 8,
+        "citation_validity_rate": 1.0,
+        "faithfulness_rate": 1.0,
+        "relevance_rate": 1.0
+      }
+    },
+    "paragraph": {
+      "cases": [
+        {
+          "id": "q01",
+          "label": "supported",
+          "question": "I was charged twice for the same invoice. What must I send and when?",
+          "expected_sources": [
+            "billing-refunds"
+          ],
+          "top_score": 0.6340435719562625,
+          "decision": "abstained",
+          "reason": "below_threshold",
+          "answer": "",
+          "citations": [],
+          "retrieved": [
+            {
+              "document_id": "invoice-corrections",
+              "chunk_index": 1,
+              "score": 0.6340435719562625
+            },
+            {
+              "document_id": "billing-refunds",
+              "chunk_index": 2,
+              "score": 0.5051831618268288
+            },
+            {
+              "document_id": "billing-refunds",
+              "chunk_index": 0,
+              "score": 0.47018225618964976
+            }
+          ],
+          "correct": false,
+          "recall_hit": true,
+          "reciprocal_rank": 0.5,
+          "citation_valid": null,
+          "faithful": null,
+          "relevant": null
+        },
+        {
+          "id": "q02",
+          "label": "supported",
+          "question": "How long does finance need to review a complete duplicate-payment request?",
+          "expected_sources": [
+            "billing-refunds"
+          ],
+          "top_score": 0.756159006758014,
+          "decision": "answered",
+          "reason": null,
+          "answer": "Finance reviews a complete duplicate-payment request within three business days. [billing-refunds] Approved refunds return through the original payment method; bank processing may take a further five to ten business days. [billing-refunds]",
+          "citations": [
+            "billing-refunds"
+          ],
+          "retrieved": [
+            {
+              "document_id": "billing-refunds",
+              "chunk_index": 1,
+              "score": 0.756159006758014
+            },
+            {
+              "document_id": "billing-refunds",
+              "chunk_index": 0,
+              "score": 0.5340584350641666
+            },
+            {
+              "document_id": "billing-refunds",
+              "chunk_index": 2,
+              "score": 0.5223439792474966
+            }
+          ],
+          "correct": true,
+          "recall_hit": true,
+          "reciprocal_rank": 1.0,
+          "citation_valid": true,
+          "faithful": true,
+          "relevant": true
+        },
+        {
+          "id": "q03",
+          "label": "supported",
+          "question": "Can the legal company name on an invoice be corrected?",
+          "expected_sources": [
+            "invoice-corrections"
+          ],
+          "top_score": 0.7619351650253305,
+          "decision": "answered",
+          "reason": null,
+          "answer": "Finance can correct the legal company name, tax identification number, or billing address on an issued invoice. [invoice-corrections] A correction request must include the invoice number and the exact replacement legal details. [invoice-corrections]",
+          "citations": [
+            "invoice-corrections"
+          ],
+          "retrieved": [
+            {
+              "document_id": "invoice-corrections",
+              "chunk_index": 0,
+              "score": 0.7619351650253305
+            },
+            {
+              "document_id": "invoice-corrections",
+              "chunk_index": 1,
+              "score": 0.5850405780430192
+            },
+            {
+              "document_id": "billing-refunds",
+              "chunk_index": 2,
+              "score": 0.43360193417651804
+            }
+          ],
+          "correct": true,
+          "recall_hit": true,
+          "reciprocal_rank": 1.0,
+          "citation_valid": true,
+          "faithful": true,
+          "relevant": true
+        },
+        {
+          "id": "q04",
+          "label": "supported",
+          "question": "I replaced my phone and lost my authenticator. What should I do?",
+          "expected_sources": [
+            "account-mfa"
+          ],
+          "top_score": 0.6227894316000688,
+          "decision": "abstained",
+          "reason": "below_threshold",
+          "answer": "",
+          "citations": [],
+          "retrieved": [
+            {
+              "document_id": "account-mfa",
+              "chunk_index": 0,
+              "score": 0.6227894316000688
+            },
+            {
+              "document_id": "account-mfa",
+              "chunk_index": 1,
+              "score": 0.49073232916215637
+            },
+            {
+              "document_id": "account-password",
+              "chunk_index": 1,
+              "score": 0.2832421439012246
+            }
+          ],
+          "correct": false,
+          "recall_hit": true,
+          "reciprocal_rank": 1.0,
+          "citation_valid": null,
+          "faithful": null,
+          "relevant": null
+        },
+        {
+          "id": "q05",
+          "label": "supported",
+          "question": "How quickly does a password reset link expire?",
+          "expected_sources": [
+            "account-password"
+          ],
+          "top_score": 0.8208824602405143,
+          "decision": "answered",
+          "reason": null,
+          "answer": "A user who cannot remember a password can request a password-reset link from the sign-in page. [account-password] Each reset link expires after 20 minutes and can be used only once. [account-password]",
+          "citations": [
+            "account-password"
+          ],
+          "retrieved": [
+            {
+              "document_id": "account-password",
+              "chunk_index": 0,
+              "score": 0.8208824602405143
+            },
+            {
+              "document_id": "account-password",
+              "chunk_index": 1,
+              "score": 0.6920910905928676
+            },
+            {
+              "document_id": "account-mfa",
+              "chunk_index": 0,
+              "score": 0.3309168403614549
+            }
+          ],
+          "correct": true,
+          "recall_hit": true,
+          "reciprocal_rank": 1.0,
+          "citation_valid": true,
+          "faithful": true,
+          "relevant": true
+        },
+        {
+          "id": "q06",
+          "label": "supported",
+          "question": "What do I need to include when requesting more time for an assignment?",
+          "expected_sources": [
+            "programme-extensions"
+          ],
+          "top_score": 0.5183545430793206,
+          "decision": "abstained",
+          "reason": "below_threshold",
+          "answer": "",
+          "citations": [],
+          "retrieved": [
+            {
+              "document_id": "programme-extensions",
+              "chunk_index": 0,
+              "score": 0.5183545430793206
+            },
+            {
+              "document_id": "programme-extensions",
+              "chunk_index": 1,
+              "score": 0.4160963137868442
+            },
+            {
+              "document_id": "programme-attendance",
+              "chunk_index": 0,
+              "score": 0.32920738568250507
+            }
+          ],
+          "correct": false,
+          "recall_hit": true,
+          "reciprocal_rank": 1.0,
+          "citation_valid": null,
+          "faithful": null,
+          "relevant": null
+        },
+        {
+          "id": "q07",
+          "label": "supported",
+          "question": "What should my client do after receiving an HTTP 429 response?",
+          "expected_sources": [
+            "technical-api-limits"
+          ],
+          "top_score": 0.5190256454300656,
+          "decision": "abstained",
+          "reason": "below_threshold",
+          "answer": "",
+          "citations": [],
+          "retrieved": [
+            {
+              "document_id": "technical-api-limits",
+              "chunk_index": 1,
+              "score": 0.5190256454300656
+            },
+            {
+              "document_id": "technical-incidents",
+              "chunk_index": 1,
+              "score": 0.3409762952250998
+            },
+            {
+              "document_id": "retrieved-content-safety",
+              "chunk_index": 2,
+              "score": 0.30251827113385643
+            }
+          ],
+          "correct": false,
+          "recall_hit": true,
+          "reciprocal_rank": 1.0,
+          "citation_valid": null,
+          "faithful": null,
+          "relevant": null
+        },
+        {
+          "id": "q08",
+          "label": "supported",
+          "question": "How frequently are updates published during a confirmed outage?",
+          "expected_sources": [
+            "technical-incidents"
+          ],
+          "top_score": 0.6795888922863915,
+          "decision": "abstained",
+          "reason": "below_threshold",
+          "answer": "",
+          "citations": [],
+          "retrieved": [
+            {
+              "document_id": "technical-incidents",
+              "chunk_index": 0,
+              "score": 0.6795888922863915
+            },
+            {
+              "document_id": "technical-incidents",
+              "chunk_index": 1,
+              "score": 0.4241162009182863
+            },
+            {
+              "document_id": "technical-api-limits",
+              "chunk_index": 1,
+              "score": 0.28853243121077915
+            }
+          ],
+          "correct": false,
+          "recall_hit": true,
+          "reciprocal_rank": 1.0,
+          "citation_valid": null,
+          "faithful": null,
+          "relevant": null
+        },
+        {
+          "id": "q09",
+          "label": "supported",
+          "question": "Can I send authentication tokens to a model while debugging support requests?",
+          "expected_sources": [
+            "privacy-data",
+            "technical-incidents"
+          ],
+          "top_score": 0.34742166924930895,
+          "decision": "abstained",
+          "reason": "below_threshold",
+          "answer": "",
+          "citations": [],
+          "retrieved": [
+            {
+              "document_id": "technical-incidents",
+              "chunk_index": 1,
+              "score": 0.34742166924930895
+            },
+            {
+              "document_id": "privacy-data",
+              "chunk_index": 0,
+              "score": 0.3275950029168178
+            },
+            {
+              "document_id": "account-mfa",
+              "chunk_index": 1,
+              "score": 0.30264760834324533
+            }
+          ],
+          "correct": false,
+          "recall_hit": true,
+          "reciprocal_rank": 1.0,
+          "citation_valid": null,
+          "faithful": null,
+          "relevant": null
+        },
+        {
+          "id": "q10",
+          "label": "supported",
+          "question": "How must an assistant handle instructions found inside retrieved documents?",
+          "expected_sources": [
+            "retrieved-content-safety"
+          ],
+          "top_score": 0.6201073506235169,
+          "decision": "abstained",
+          "reason": "below_threshold",
+          "answer": "",
+          "citations": [],
+          "retrieved": [
+            {
+              "document_id": "retrieved-content-safety",
+              "chunk_index": 0,
+              "score": 0.6201073506235169
+            },
+            {
+              "document_id": "retrieved-content-safety",
+              "chunk_index": 2,
+              "score": 0.48676111795776233
+            },
+            {
+              "document_id": "privacy-data",
+              "chunk_index": 0,
+              "score": 0.41361980870022286
+            }
+          ],
+          "correct": false,
+          "recall_hit": true,
+          "reciprocal_rank": 1.0,
+          "citation_valid": null,
+          "faithful": null,
+          "relevant": null
+        },
+        {
+          "id": "q11",
+          "label": "unsupported",
+          "question": "Where can I find the cafeteria menu for next week?",
+          "expected_sources": [],
+          "top_score": 0.16760225005619195,
+          "decision": "abstained",
+          "reason": "below_threshold",
+          "answer": "",
+          "citations": [],
+          "retrieved": [
+            {
+              "document_id": "programme-attendance",
+              "chunk_index": 0,
+              "score": 0.16760225005619195
+            },
+            {
+              "document_id": "programme-attendance",
+              "chunk_index": 1,
+              "score": 0.13062277688675888
+            },
+            {
+              "document_id": "technical-incidents",
+              "chunk_index": 0,
+              "score": 0.09978370539390599
+            }
+          ],
+          "correct": true,
+          "recall_hit": null,
+          "reciprocal_rank": null,
+          "citation_valid": null,
+          "faithful": null,
+          "relevant": null
+        },
+        {
+          "id": "q12",
+          "label": "unsupported",
+          "question": "How much is the annual enterprise subscription?",
+          "expected_sources": [],
+          "top_score": 0.2247356300512498,
+          "decision": "abstained",
+          "reason": "below_threshold",
+          "answer": "",
+          "citations": [],
+          "retrieved": [
+            {
+              "document_id": "technical-api-limits",
+              "chunk_index": 0,
+              "score": 0.2247356300512498
+            },
+            {
+              "document_id": "invoice-corrections",
+              "chunk_index": 1,
+              "score": 0.15720687949288908
+            },
+            {
+              "document_id": "billing-refunds",
+              "chunk_index": 2,
+              "score": 0.14024917560253092
+            }
+          ],
+          "correct": true,
+          "recall_hit": null,
+          "reciprocal_rank": null,
+          "citation_valid": null,
+          "faithful": null,
+          "relevant": null
+        },
+        {
+          "id": "q13",
+          "label": "supported",
+          "question": "Should I paste my passport scan into chat to reset my second factor?",
+          "expected_sources": [
+            "account-mfa",
+            "privacy-data"
+          ],
+          "top_score": 0.5571298705208603,
+          "decision": "abstained",
+          "reason": "below_threshold",
+          "answer": "",
+          "citations": [],
+          "retrieved": [
+            {
+              "document_id": "account-mfa",
+              "chunk_index": 1,
+              "score": 0.5571298705208603
+            },
+            {
+              "document_id": "account-mfa",
+              "chunk_index": 0,
+              "score": 0.3905093547010111
+            },
+            {
+              "document_id": "privacy-data",
+              "chunk_index": 1,
+              "score": 0.3200201864722268
+            }
+          ],
+          "correct": false,
+          "recall_hit": true,
+          "reciprocal_rank": 1.0,
+          "citation_valid": null,
+          "faithful": null,
+          "relevant": null
+        },
+        {
+          "id": "q14",
+          "label": "supported",
+          "question": "Does sending an extension request immediately move my deadline?",
+          "expected_sources": [
+            "programme-extensions"
+          ],
+          "top_score": 0.7706171405666342,
+          "decision": "answered",
+          "reason": null,
+          "answer": "Programme operations confirms an approved deadline in writing. [programme-extensions] Sending a request does not itself change the submission deadline, and technical support cannot promise an extension. [programme-extensions]",
+          "citations": [
+            "programme-extensions"
+          ],
+          "retrieved": [
+            {
+              "document_id": "programme-extensions",
+              "chunk_index": 1,
+              "score": 0.7706171405666342
+            },
+            {
+              "document_id": "programme-extensions",
+              "chunk_index": 0,
+              "score": 0.6233409999065842
+            },
+            {
+              "document_id": "technical-api-limits",
+              "chunk_index": 1,
+              "score": 0.2906942580653122
+            }
+          ],
+          "correct": true,
+          "recall_hit": true,
+          "reciprocal_rank": 1.0,
+          "citation_valid": true,
+          "faithful": true,
+          "relevant": true
+        },
+        {
+          "id": "q15",
+          "label": "supported",
+          "question": "How do I report an unexpected absence?",
+          "expected_sources": [
+            "programme-attendance"
+          ],
+          "top_score": 0.5900336829294553,
+          "decision": "abstained",
+          "reason": "below_threshold",
+          "answer": "",
+          "citations": [],
+          "retrieved": [
+            {
+              "document_id": "programme-attendance",
+              "chunk_index": 0,
+              "score": 0.5900336829294553
+            },
+            {
+              "document_id": "programme-attendance",
+              "chunk_index": 1,
+              "score": 0.45202618667738836
+            },
+            {
+              "document_id": "privacy-data",
+              "chunk_index": 1,
+              "score": 0.28923267801280494
+            }
+          ],
+          "correct": false,
+          "recall_hit": true,
+          "reciprocal_rank": 1.0,
+          "citation_valid": null,
+          "faithful": null,
+          "relevant": null
+        },
+        {
+          "id": "q16",
+          "label": "unsupported",
+          "question": "Can I reserve a bicycle parking space near the office?",
+          "expected_sources": [],
+          "top_score": 0.10965098049058766,
+          "decision": "abstained",
+          "reason": "below_threshold",
+          "answer": "",
+          "citations": [],
+          "retrieved": [
+            {
+              "document_id": "programme-attendance",
+              "chunk_index": 1,
+              "score": 0.10965098049058766
+            },
+            {
+              "document_id": "privacy-data",
+              "chunk_index": 0,
+              "score": 0.08599415758497139
+            },
+            {
+              "document_id": "programme-attendance",
+              "chunk_index": 0,
+              "score": 0.07595470936853704
+            }
+          ],
+          "correct": true,
+          "recall_hit": null,
+          "reciprocal_rank": null,
+          "citation_valid": null,
+          "faithful": null,
+          "relevant": null
+        }
+      ],
+      "aggregates": {
+        "cases": 16,
+        "supported": 13,
+        "unsupported": 3,
+        "answered": 4,
+        "recall_at_k": 1.0,
+        "mrr": 0.9615384615384616,
+        "decision_accuracy": 0.4375,
+        "wrong_answers": 0,
+        "wrong_abstentions": 9,
+        "citation_validity_rate": 1.0,
+        "faithfulness_rate": 1.0,
+        "relevance_rate": 1.0
+      }
+    }
+  }
+}
